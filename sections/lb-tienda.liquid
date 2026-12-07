@@ -1,0 +1,108 @@
+{%- comment -%}
+  La Bahía · Tienda en una sola cuadrícula.
+  Tarjetas de vidrio con fotos deslizables, barra de stock y compra directa (abre el carrito lateral de Horizon).
+  Colores: productos en una colección con "sj" en el handle usan teal; el resto rojo y dorado.
+  Tiraje por producto: metafield custom.tiraje (número). Si no existe, usa el del editor.
+{%- endcomment -%}
+{%- liquid
+  assign col = section.settings.coleccion | default: collections.all
+  assign nuevo = section.settings.nuevo
+-%}
+{{ 'lbn.css' | asset_url | stylesheet_tag }}
+<section class="lbn-shop" id="tienda">
+  <div class="lbn-wrap">
+    <div class="lbn-shead">
+      <h2 class="lbn-h">{{ section.settings.titulo }}</h2>
+      {%- if section.settings.subtitulo != blank -%}<p>{{ section.settings.subtitulo }}</p>{%- endif -%}
+    </div>
+    <div class="lbn-grid">
+      {%- for product in col.products limit: section.settings.limite -%}
+        {%- liquid
+          assign tono = 'sf'
+          assign handles = product.collections | map: 'handle' | join: ' '
+          if handles contains 'sj' or product.tags contains 'sj'
+            assign tono = 'sj'
+          endif
+          assign stock = 0
+          assign rastreado = false
+          for v in product.variants
+            if v.inventory_management == 'shopify'
+              assign rastreado = true
+              if v.inventory_quantity > 0
+                assign stock = stock | plus: v.inventory_quantity
+              endif
+            endif
+          endfor
+          assign tiraje = product.metafields.custom.tiraje.value | default: section.settings.tiraje | at_least: 1
+          assign pct = stock | times: 100 | divided_by: tiraje | at_most: 100 | at_least: 4
+          assign imgs = product.media | where: 'media_type', 'image'
+          assign es_nuevo = false
+          if product.tags contains 'new-drop'
+            assign es_nuevo = true
+          endif
+          if nuevo != blank
+            if nuevo.id == product.id
+              assign es_nuevo = true
+            endif
+          endif
+        -%}
+        <article class="lbn-card lbn-card--{{ tono }}">
+          <div class="lbn-pics" data-lbn-pics>
+            {%- for m in imgs limit: 8 -%}
+              {{ m | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 33vw, (min-width: 600px) 50vw, 100vw', alt: product.title }}
+            {%- endfor -%}
+          </div>
+          {%- if imgs.size > 1 -%}
+            <div class="lbn-dots" data-lbn-dots>
+              {%- for m in imgs limit: 8 -%}
+                <button type="button" aria-label="Photo {{ forloop.index }}" {% if forloop.first %}aria-current="true"{% endif %}></button>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+          {%- if product.available == false -%}
+            <span class="lbn-tag">Sold out</span>
+          {%- elsif es_nuevo -%}
+            <span class="lbn-tag">New drop</span>
+          {%- elsif rastreado and stock <= section.settings.bajo -%}
+            <span class="lbn-tag">Almost gone</span>
+          {%- endif -%}
+          <div class="lbn-info">
+            <div class="lbn-row">
+              <h3><a href="{{ product.url }}">{{ product.title }}</a></h3>
+              <span class="lbn-price lbn-mono">{{ product.price | money }}</span>
+            </div>
+            {%- if rastreado and product.available -%}
+              <div class="lbn-stock{% if stock <= section.settings.bajo %} lbn-stock--bajo{% endif %}">
+                <span>In stock <b>{{ stock }} left</b></span>
+                <div class="lbn-track"><i style="width: {{ pct }}%"></i></div>
+              </div>
+            {%- endif -%}
+            {% render 'lb-boton-compra', product: product, section_id: section.id %}
+          </div>
+        </article>
+      {%- else -%}
+        <p class="lbn-vacio">Elige una colección en el editor.</p>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+<script src="{{ 'lbn.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "LB · Tienda en una página",
+  "tag": "div",
+  "class": "lb-seccion",
+  "settings": [
+    { "type": "collection", "id": "coleccion", "label": "Colección", "info": "Vacío = todos los productos." },
+    { "type": "range", "id": "limite", "label": "Productos a mostrar", "min": 2, "max": 24, "step": 1, "default": 12 },
+    { "type": "text", "id": "titulo", "label": "Título", "default": "Shop everything" },
+    { "type": "text", "id": "subtitulo", "label": "Texto", "default": "Every piece is made in small runs." },
+    { "type": "product", "id": "nuevo", "label": "Producto marcado como New drop", "info": "También funciona con la etiqueta new-drop." },
+    { "type": "header", "content": "Barra de stock" },
+    { "type": "number", "id": "tiraje", "label": "Tamaño del tiraje", "default": 40, "info": "La barra se llena según stock ÷ tiraje. Por producto: metafield custom.tiraje." },
+    { "type": "number", "id": "bajo", "label": "Avisar 'Almost gone' desde", "default": 10 }
+  ],
+  "presets": [{ "name": "LB · Tienda en una página" }]
+}
+{% endschema %}
