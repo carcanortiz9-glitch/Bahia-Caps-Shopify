@@ -8,6 +8,7 @@
 .lbn-stage{position:relative;height:260vh}
 .lbn-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center;background:#000}
 .lbn-bg,.lbn-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 70%}
+@media (max-width:749px){.lbn-bg img{object-position:35% 38%}}
 .lbn-pin::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.15) 40%,rgba(0,0,0,.92) 88%,#000)}
 .lbn-title{position:absolute;top:18vh;left:0;right:0;z-index:2;text-align:center;padding:0 16px}
 .lbn-title h1{margin:0;font-size:clamp(44px,8vw,96px)!important;line-height:1!important;text-wrap:balance;color:var(--lbn-ink)}
