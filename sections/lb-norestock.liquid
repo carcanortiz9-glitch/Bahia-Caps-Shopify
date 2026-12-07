@@ -1,0 +1,29 @@
+<section class="lb-wrap lb-norestock">
+  <div class="lb-norestock__foto lb-rev">
+    {%- if section.settings.imagen -%}{{ section.settings.imagen | image_url: width: 1400 | image_tag: loading: 'lazy', sizes: '(min-width: 860px) 50vw, 100vw' }}{%- endif -%}
+  </div>
+  <div class="lb-norestock__txt lb-norestock__txt--{{ section.settings.estilo }} lb-rev">
+    <span class="lb-mono">{{ section.settings.etiqueta }}</span>
+    <h2>{{ section.settings.titulo }}</h2>
+    <p>{{ section.settings.texto }}</p>
+    {%- if section.settings.boton != blank -%}<a href="{{ section.settings.enlace | default: '#' }}" class="lb-btn">{{ section.settings.boton }} →</a>{%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "LB · Bloque de escasez",
+  "tag": "div",
+  "settings": [
+    { "type": "image_picker", "id": "imagen", "label": "Foto" },
+    { "type": "select", "id": "estilo", "label": "Color", "options": [
+      { "value": "sj", "label": "Teal" }, { "value": "sf", "label": "Rojo" }
+    ], "default": "sj" },
+    { "type": "text", "id": "etiqueta", "label": "Etiqueta", "default": "1st Drop · Limited" },
+    { "type": "text", "id": "titulo", "label": "Título", "default": "When it’s gone, it’s gone." },
+    { "type": "textarea", "id": "texto", "label": "Texto", "default": "Every piece is made in small runs. No restock on the Tibu Hat — once this drop sells out, the next one looks different." },
+    { "type": "text", "id": "boton", "label": "Botón", "default": "Shop before it’s gone" },
+    { "type": "url", "id": "enlace", "label": "Enlace" }
+  ],
+  "presets": [{ "name": "LB · Bloque de escasez" }]
+}
+{% endschema %}

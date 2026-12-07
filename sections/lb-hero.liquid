@@ -1,0 +1,60 @@
+{%- liquid
+  assign col_sf = section.settings.coleccion_sf
+  assign col_sj = section.settings.coleccion_sj
+  assign img_sf = section.settings.imagen_sf | default: col_sf.featured_image | default: col_sf.products.first.featured_image
+  assign img_sj = section.settings.imagen_sj | default: col_sj.featured_image | default: col_sj.products.first.featured_image
+-%}
+<section class="lb-hero">
+  <a href="{{ col_sf.url | default: '#' }}" class="lb-lado lb-lado--sf">
+    <div class="lb-lado__fondo" data-lb-parallax>
+      {%- if img_sf -%}{{ img_sf | image_url: width: 1800 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '(min-width: 860px) 50vw, 100vw', alt: col_sf.title }}{%- endif -%}
+    </div>
+    <div class="lb-lado__txt">
+      <span class="lb-ciudad">{{ section.settings.nombre_sf }}</span>
+      <div class="lb-lado__pie">
+        <span class="lb-mono"><span class="lb-punto">●</span> {{ section.settings.info_sf }}</span>
+        <span class="lb-ir">{{ section.settings.boton_sf }} <i>→</i></span>
+      </div>
+    </div>
+  </a>
+  <a href="{{ col_sj.url | default: '#' }}" class="lb-lado lb-lado--sj">
+    <div class="lb-lado__fondo" data-lb-parallax>
+      {%- if img_sj -%}{{ img_sj | image_url: width: 1800 | image_tag: loading: 'eager', sizes: '(min-width: 860px) 50vw, 100vw', alt: col_sj.title }}{%- endif -%}
+    </div>
+    <div class="lb-lado__txt">
+      <span class="lb-ciudad lb-ciudad--hueca">{{ section.settings.nombre_sj }}</span>
+      <div class="lb-lado__pie">
+        <span class="lb-mono"><span class="lb-punto">●</span> {{ section.settings.info_sj }}</span>
+        <span class="lb-ir">{{ section.settings.boton_sj }} <i>→</i></span>
+      </div>
+    </div>
+  </a>
+  {%- if section.settings.lema != blank -%}
+    <div class="lb-lema"><p>{{ section.settings.lema }}</p></div>
+  {%- endif -%}
+</section>
+{%- if section.settings.lema != blank -%}
+  <div class="lb-wrap lb-lema-movil"><p>{{ section.settings.lema | strip_html }}</p></div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "LB · Portada dos ciudades",
+  "tag": "div",
+  "class": "lb-seccion",
+  "settings": [
+    { "type": "collection", "id": "coleccion_sf", "label": "Colección San Francisco" },
+    { "type": "image_picker", "id": "imagen_sf", "label": "Foto San Francisco", "info": "Si la dejas vacía usa la imagen de la colección." },
+    { "type": "textarea", "id": "nombre_sf", "label": "Nombre", "default": "San<br>Francisco" },
+    { "type": "text", "id": "info_sf", "label": "Línea inferior", "default": "3 pieces · Preorder open" },
+    { "type": "text", "id": "boton_sf", "label": "Botón", "default": "Shop SF" },
+    { "type": "collection", "id": "coleccion_sj", "label": "Colección San José" },
+    { "type": "image_picker", "id": "imagen_sj", "label": "Foto San José" },
+    { "type": "textarea", "id": "nombre_sj", "label": "Nombre", "default": "San<br>José" },
+    { "type": "text", "id": "info_sj", "label": "Línea inferior", "default": "3 pieces · No restock" },
+    { "type": "text", "id": "boton_sj", "label": "Botón", "default": "Shop SJ" },
+    { "type": "textarea", "id": "lema", "label": "Lema al centro", "default": "The newest brand<br>in the Bay." }
+  ],
+  "presets": [{ "name": "LB · Portada dos ciudades" }]
+}
+{% endschema %}

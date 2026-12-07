@@ -1,0 +1,83 @@
+{%- assign col = section.settings.coleccion -%}
+<section class="lb-coleccion lb-coleccion--{{ section.settings.estilo }}" id="{{ section.settings.ancla | default: section.id }}">
+  <div class="lb-wrap">
+    <div class="lb-col-cab lb-rev">
+      <h2>{{ section.settings.titulo | default: col.title }}
+        {%- if section.settings.acento != blank %} <span class="lb-acento">{{ section.settings.acento }}</span>{% endif -%}
+      </h2>
+      <div>
+        {%- if section.settings.etiqueta != blank -%}<span class="lb-mono lb-col-etiqueta">● {{ section.settings.etiqueta }}</span>{%- endif -%}
+        {%- if section.settings.descripcion != blank -%}<p>{{ section.settings.descripcion }}</p>{%- endif -%}
+      </div>
+    </div>
+    <div class="lb-grid">
+      {%- if col != blank -%}
+        {%- assign total = col.products_count | at_most: section.settings.limite -%}
+        {%- for product in col.products limit: section.settings.limite -%}
+          {%- liquid
+            assign t = product.title | downcase
+            assign etiqueta = ''
+            if product.tags contains 'preorder' or t contains 'preorder'
+              assign etiqueta = 'Preorder'
+            elsif product.tags contains 'no-restock' or t contains 'no restock'
+              assign etiqueta = 'No restock'
+            endif
+            assign segunda = product.media[1]
+          -%}
+          <div class="lb-pieza">
+            <a href="{{ product.url }}" class="lb-pieza__img" aria-label="{{ product.title | escape }}">
+              {%- if product.available == false -%}
+                <span class="lb-sello lb-mono">Sold out</span>
+              {%- elsif etiqueta != blank -%}
+                <span class="lb-sello lb-sello--color lb-mono">{{ etiqueta }}</span>
+              {%- elsif product.compare_at_price > product.price -%}
+                {%- assign off = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round -%}
+                <span class="lb-sello lb-mono">−{{ off }}%</span>
+              {%- endif -%}
+              <span class="lb-num lb-mono">{{ forloop.index | prepend: '0' | slice: -2, 2 }} / {{ total | prepend: '0' | slice: -2, 2 }}</span>
+              {%- if product.featured_media -%}
+                {{ product.featured_media | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 1000px) 33vw, 50vw', alt: product.title }}
+              {%- endif -%}
+              {%- if segunda and segunda.media_type == 'image' -%}
+                {{ segunda | image_url: width: 900 | image_tag: loading: 'lazy', class: 'lb-dos', alt: '' }}
+              {%- endif -%}
+            </a>
+            <div class="lb-pieza__info">
+              <h3><a href="{{ product.url }}">{{ product.title }}</a></h3>
+              <span class="lb-precio">{{ product.price | money }}
+                {%- if product.compare_at_price > product.price -%}<s>{{ product.compare_at_price | money }}</s>{%- endif -%}
+              </span>
+            </div>
+            {% render 'lb-boton-compra', product: product, section_id: section.id %}
+          </div>
+        {%- endfor -%}
+      {%- else -%}
+        <p class="lb-vacio">Elige una colección en el editor.</p>
+      {%- endif -%}
+    </div>
+    {%- if section.settings.ver_todo and col != blank -%}
+      <div class="lb-ver-todo"><a href="{{ col.url }}" class="lb-pildora">View all {{ col.title }} →</a></div>
+    {%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "LB · Colección de ciudad",
+  "tag": "div",
+  "settings": [
+    { "type": "collection", "id": "coleccion", "label": "Colección" },
+    { "type": "select", "id": "estilo", "label": "Colores", "options": [
+      { "value": "sf", "label": "San Francisco · rojo y dorado" },
+      { "value": "sj", "label": "San José · teal" }
+    ], "default": "sf" },
+    { "type": "text", "id": "titulo", "label": "Título", "info": "Vacío = nombre de la colección." },
+    { "type": "text", "id": "acento", "label": "Acento en cursiva", "default": "for the faithful" },
+    { "type": "text", "id": "etiqueta", "label": "Etiqueta", "default": "Collection 01 · Red & Gold" },
+    { "type": "textarea", "id": "descripcion", "label": "Descripción" },
+    { "type": "range", "id": "limite", "label": "Productos a mostrar", "min": 3, "max": 12, "step": 3, "default": 3 },
+    { "type": "checkbox", "id": "ver_todo", "label": "Botón ver toda la colección", "default": true },
+    { "type": "text", "id": "ancla", "label": "Ancla (#)", "info": "Para enlazar desde el menú, ej. sf" }
+  ],
+  "presets": [{ "name": "LB · Colección de ciudad" }]
+}
+{% endschema %}

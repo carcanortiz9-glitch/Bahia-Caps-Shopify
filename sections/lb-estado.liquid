@@ -1,0 +1,28 @@
+<section class="lb-wrap lb-estado">
+  {%- for block in section.blocks -%}
+    <div class="lb-tarjeta lb-rev" {{ block.shopify_attributes }}>
+      <span class="lb-mono{% if block.settings.vivo %} lb-vivo{% endif %}">{{ block.settings.etiqueta }}</span>
+      <b>{{ block.settings.valor }}</b>
+    </div>
+  {%- endfor -%}
+</section>
+{% schema %}
+{
+  "name": "LB · Estado del drop",
+  "tag": "div",
+  "max_blocks": 4,
+  "blocks": [
+    { "type": "dato", "name": "Dato", "settings": [
+      { "type": "text", "id": "etiqueta", "label": "Etiqueta", "default": "Status" },
+      { "type": "text", "id": "valor", "label": "Valor", "default": "1st Drop live" },
+      { "type": "checkbox", "id": "vivo", "label": "Punto en vivo", "default": false }
+    ]}
+  ],
+  "presets": [{ "name": "LB · Estado del drop", "blocks": [
+    { "type": "dato", "settings": { "etiqueta": "Status", "valor": "1st Drop live", "vivo": true } },
+    { "type": "dato", "settings": { "etiqueta": "Pieces", "valor": "6 designs" } },
+    { "type": "dato", "settings": { "etiqueta": "Preorders ship", "valor": "Late September" } },
+    { "type": "dato", "settings": { "etiqueta": "Made", "valor": "By hand" } }
+  ]}]
+}
+{% endschema %}

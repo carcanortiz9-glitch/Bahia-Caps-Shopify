@@ -1,0 +1,18 @@
+{
+  "type": "footer",
+  "name": "Footer",
+  "sections": {
+    "pie": {
+      "type": "lb-footer",
+      "settings": {
+        "titulo_noticias": "Get the next drop first",
+        "instagram": "https://www.instagram.com/labahia_caps",
+        "tiktok": "",
+        "aviso": "Independent brand, not affiliated with any professional sports team."
+      }
+    }
+  },
+  "order": [
+    "pie"
+  ]
+}

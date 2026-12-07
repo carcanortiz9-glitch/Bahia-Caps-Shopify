@@ -1,0 +1,174 @@
+{% comment %}
+  ══════════════════════════════════════════════════════════════
+  LB · PANTALLA DE ENTRADA
+  Ponla como sección dentro del grupo del encabezado.
+  Respeta "reducir movimiento" y no se queda pegada si algo falla.
+  ══════════════════════════════════════════════════════════════
+{% endcomment %}
+
+{%- liquid
+  assign dur = section.settings.duracion | default: 2600
+  assign salida = 900
+  assign total = dur | plus: salida
+-%}
+
+<div
+  id="lbs-{{ section.id }}"
+  class="lbs"
+  data-lbs
+  data-dur="{{ dur }}"
+  data-salida="{{ salida }}"
+  data-una-vez="{% if section.settings.una_vez %}1{% else %}0{% endif %}"
+  role="presentation"
+  aria-hidden="true"
+>
+  <span class="lbs__panel lbs__panel--izq"></span>
+  <span class="lbs__panel lbs__panel--der"></span>
+
+  <div class="lbs__centro">
+    {%- if section.settings.logo -%}
+      <div class="lbs__logo">
+        {{ section.settings.logo | image_url: width: 900 | image_tag: loading: 'eager', fetchpriority: 'high', alt: shop.name }}
+        <span class="lbs__brillo"></span>
+      </div>
+    {%- else -%}
+      <div class="lbs__marca">La Bahía<em>caps</em></div>
+    {%- endif -%}
+
+    {%- if section.settings.linea != blank -%}
+      <p class="lbs__linea">{{ section.settings.linea }}</p>
+    {%- endif -%}
+
+    <div class="lbs__barra"><i></i></div>
+  </div>
+</div>
+
+<style>
+  #lbs-{{ section.id }}{
+    position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
+    background:#12121a;overflow:hidden;
+    animation:lbs-fuera {{ salida }}ms cubic-bezier(.76,0,.24,1) {{ dur }}ms forwards;
+  }
+  #lbs-{{ section.id }}.lbs--fin{display:none}
+
+  /* dos mitades que se abren, una por ciudad */
+  #lbs-{{ section.id }} .lbs__panel{
+    position:absolute;top:0;bottom:0;width:50.5%;
+    animation-duration:{{ salida }}ms;animation-delay:{{ dur }}ms;
+    animation-timing-function:cubic-bezier(.76,0,.24,1);animation-fill-mode:forwards;
+  }
+  #lbs-{{ section.id }} .lbs__panel--izq{
+    left:0;background:linear-gradient(145deg,#2a0a12 0%,#12121a 55%),radial-gradient(70% 90% at 15% 40%,rgba(200,16,46,.45),transparent 70%);
+    animation-name:lbs-izq;
+  }
+  #lbs-{{ section.id }} .lbs__panel--der{
+    right:0;background:linear-gradient(215deg,#06343a 0%,#12121a 55%),radial-gradient(70% 90% at 85% 40%,rgba(0,113,122,.5),transparent 70%);
+    animation-name:lbs-der;
+  }
+
+  #lbs-{{ section.id }} .lbs__centro{
+    position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:1.4rem;
+    animation:lbs-centro {{ salida }}ms cubic-bezier(.76,0,.24,1) {{ dur }}ms forwards;
+  }
+
+  #lbs-{{ section.id }} .lbs__logo{position:relative;overflow:hidden;line-height:0}
+  #lbs-{{ section.id }} .lbs__logo img{
+    width:clamp(200px,42vw,420px);height:auto;
+    animation:lbs-entra 1.5s cubic-bezier(.16,.9,.3,1) both;
+  }
+  /* barrido de luz sobre el logo */
+  #lbs-{{ section.id }} .lbs__brillo{
+    position:absolute;top:-20%;bottom:-20%;left:-40%;width:35%;pointer-events:none;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
+    transform:skewX(-18deg);
+    animation:lbs-brillo 1.5s cubic-bezier(.4,0,.2,1) .75s both;
+  }
+
+  #lbs-{{ section.id }} .lbs__marca{
+    font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-size:clamp(2.2rem,7vw,4rem);
+    letter-spacing:.01em;text-transform:uppercase;color:#ededf3;
+    animation:lbs-entra 1.5s cubic-bezier(.16,.9,.3,1) both;
+  }
+  #lbs-{{ section.id }} .lbs__marca em{
+    font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;
+    text-transform:none;font-size:1.25em;margin-left:.1em;
+  }
+
+  #lbs-{{ section.id }} .lbs__linea{
+    margin:0;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.68rem;letter-spacing:.32em;
+    text-transform:uppercase;color:#8b8b98;
+    animation:lbs-sube .9s ease .55s both;
+  }
+
+  #lbs-{{ section.id }} .lbs__barra{
+    width:clamp(140px,26vw,240px);height:2px;border-radius:99px;background:rgba(237,237,243,.14);overflow:hidden;
+    animation:lbs-sube .9s ease .7s both;
+  }
+  #lbs-{{ section.id }} .lbs__barra i{
+    display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#ff5a6e,#c9a95b 50%,#7fd3d9);
+    animation:lbs-carga {{ dur | minus: 700 }}ms cubic-bezier(.4,0,.2,1) .7s forwards;
+  }
+
+  @keyframes lbs-entra{
+    0%{opacity:0;transform:scale(.82) translateY(26px);filter:blur(6px)}
+    60%{opacity:1;transform:scale(1.03) translateY(-4px);filter:blur(0)}
+    100%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}
+  }
+  @keyframes lbs-brillo{0%{left:-40%}100%{left:115%}}
+  @keyframes lbs-sube{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes lbs-carga{from{width:0}to{width:100%}}
+  @keyframes lbs-centro{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.94)}}
+  @keyframes lbs-izq{0%{transform:translateX(0)}100%{transform:translateX(-101%)}}
+  @keyframes lbs-der{0%{transform:translateX(0)}100%{transform:translateX(101%)}}
+  @keyframes lbs-fuera{0%{opacity:1}99%{opacity:1}100%{opacity:0;visibility:hidden}}
+
+  @media (prefers-reduced-motion:reduce){
+    #lbs-{{ section.id }}{display:none!important}
+  }
+</style>
+
+<script>
+  (function(){
+    var caja = document.getElementById("lbs-{{ section.id }}");
+    if(!caja) return;
+
+    var menos = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var editor = {% if request.design_mode %}true{% else %}false{% endif %};
+    var unaVez = caja.dataset.unaVez === "1";
+    var vista = false;
+    try{ vista = unaVez && sessionStorage.getItem("lbs_vista") === "1"; }catch(e){}
+
+    function quitar(){
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+      if(caja && caja.parentNode) caja.parentNode.removeChild(caja);
+    }
+
+    if(menos || vista || editor){ quitar(); return; }
+
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    try{ sessionStorage.setItem("lbs_vista","1"); }catch(e){}
+
+    var total = (parseInt(caja.dataset.dur,10) || 2600) + (parseInt(caja.dataset.salida,10) || 900);
+    setTimeout(quitar, total + 80);
+    /* por si la pestaña se queda dormida a media animación */
+    setTimeout(quitar, total + 4000);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "LB · Pantalla de entrada",
+  "tag": "div",
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Si la dejas vacía se usa el nombre en tipografía." },
+    { "type": "text", "id": "linea", "label": "Línea bajo el logo", "default": "1st Drop · SF × SJ" },
+    { "type": "range", "id": "duracion", "label": "Duración", "min": 1200, "max": 4000, "step": 100, "default": 2600, "unit": "ms" },
+    { "type": "checkbox", "id": "una_vez", "label": "Mostrar solo una vez por visita", "default": true,
+      "info": "Recomendado: evita que la vean en cada página." }
+  ],
+  "presets": [{ "name": "LB · Pantalla de entrada" }]
+}
+{% endschema %}

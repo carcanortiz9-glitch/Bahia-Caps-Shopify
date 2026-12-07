@@ -1,0 +1,21 @@
+{%- assign tags = section.settings.etiquetas | split: ',' -%}
+<section class="lb-manif">
+  <div class="lb-wrap lb-rev">
+    <span class="lb-mono">{{ section.settings.etiqueta }}</span>
+    <p class="lb-manif__frase">{{ section.settings.frase }} <span>{{ section.settings.frase_fuerte }}</span></p>
+    <div class="lb-etiquetas lb-mono">{%- for t in tags -%}<span>{{ t | strip }}</span>{%- endfor -%}</div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "LB · Manifiesto",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "etiqueta", "label": "Etiqueta", "default": "Passion × La Bahía" },
+    { "type": "text", "id": "frase", "label": "Frase en cursiva", "default": "Not from one city." },
+    { "type": "text", "id": "frase_fuerte", "label": "Frase con degradado", "default": "From the whole Bay." },
+    { "type": "text", "id": "etiquetas", "label": "Etiquetas separadas por coma", "default": "Handmade, Limited pieces, Bay Area" }
+  ],
+  "presets": [{ "name": "LB · Manifiesto" }]
+}
+{% endschema %}

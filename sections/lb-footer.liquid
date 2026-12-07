@@ -1,0 +1,61 @@
+<footer class="lb-footer">
+  <div class="lb-wrap">
+    <div class="lb-footer__arriba">
+      <div class="lb-footer__marca">La Bahía</div>
+      <div class="lb-footer__noticias">
+        <span class="lb-mono">{{ section.settings.titulo_noticias }}</span>
+        {%- form 'customer', class: 'lb-footer__form' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          {%- if form.posted_successfully? -%}
+            <p class="lb-footer__ok">You’re on the list.</p>
+          {%- else -%}
+            <input type="email" name="contact[email]" placeholder="Email" required aria-label="Email" autocomplete="email">
+            <button type="submit" class="lb-footer__btn" aria-label="Subscribe">→</button>
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    </div>
+
+    <div class="lb-footer__cols">
+      <div>
+        <h4 class="lb-mono">Shop</h4>
+        {%- if section.settings.menu != blank -%}
+          {%- for link in section.settings.menu.links -%}<a href="{{ link.url }}">{{ link.title }}</a>{%- endfor -%}
+        {%- else -%}
+          <a href="/collections/sf">San Francisco</a><a href="/collections/sj">San José</a><a href="/collections/all">All pieces</a>
+        {%- endif -%}
+      </div>
+      <div>
+        <h4 class="lb-mono">Help</h4>
+        {%- for policy in shop.policies -%}<a href="{{ policy.url }}">{{ policy.title }}</a>{%- endfor -%}
+      </div>
+      <div>
+        <h4 class="lb-mono">Follow</h4>
+        {%- if section.settings.instagram != blank -%}<a href="{{ section.settings.instagram }}" target="_blank" rel="noopener">Instagram</a>{%- endif -%}
+        {%- if section.settings.tiktok != blank -%}<a href="{{ section.settings.tiktok }}" target="_blank" rel="noopener">TikTok</a>{%- endif -%}
+      </div>
+    </div>
+
+    <div class="lb-footer__legal">
+      <span>© {{ 'now' | date: '%Y' }} {{ shop.name }}. {{ section.settings.aviso }}</span>
+      <span class="lb-footer__pagos">
+        {%- for type in shop.enabled_payment_types -%}{{ type | payment_type_svg_tag: class: 'lb-pago' }}{%- endfor -%}
+      </span>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "LB · Pie de página",
+  "tag": "div",
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Menú de la columna Shop", "info": "Vacío = SF, SJ y todas las piezas." },
+    { "type": "text", "id": "titulo_noticias", "label": "Texto del correo", "default": "Get the next drop first" },
+    { "type": "url", "id": "instagram", "label": "Instagram" },
+    { "type": "url", "id": "tiktok", "label": "TikTok" },
+    { "type": "text", "id": "aviso", "label": "Aviso legal", "default": "Independent brand, not affiliated with any professional sports team." }
+  ],
+  "presets": [{ "name": "LB · Pie de página" }]
+}
+{% endschema %}

@@ -1,0 +1,18 @@
+{%- assign items = section.settings.textos | split: ',' -%}
+<div class="lb-cinta" aria-hidden="true">
+  <div class="lb-cinta__pista lb-mono">
+    {%- for n in (1..2) -%}
+      {%- for t in items -%}<span>{{ t | strip }}</span><span><i>◆</i></span>{%- endfor -%}
+    {%- endfor -%}
+  </div>
+</div>
+{% schema %}
+{
+  "name": "LB · Cintilla",
+  "tag": "div",
+  "settings": [
+    { "type": "textarea", "id": "textos", "label": "Textos separados por coma", "default": "1st Drop, Limited pieces, Handmade, SF × SJ, Preorders ship late September, No restock" }
+  ],
+  "presets": [{ "name": "LB · Cintilla" }]
+}
+{% endschema %}

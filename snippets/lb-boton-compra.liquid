@@ -1,0 +1,66 @@
+{%- comment -%}
+  Compra desde la tarjeta, sin salir de la página.
+  Una sola variante → botón directo.
+  Con tallas → las muestra ahí mismo y agrega la elegida.
+  {% render 'lb-boton-compra', product: product, section_id: section.id %}
+{%- endcomment -%}
+{%- liquid
+  assign v = product.selected_or_first_available_variant
+  assign form_id = 'LbAdd-' | append: section_id | append: '-' | append: product.id
+  assign una_opcion = false
+  if product.options.size == 1
+    assign una_opcion = true
+  endif
+-%}
+
+{%- if product.available == false -%}
+  <span class="lb-comprar lb-comprar--agotado">Sold out</span>
+
+{%- elsif product.variants_count == 1 -%}
+  <product-form-component
+    data-section-id="{{ section_id }}"
+    data-product-id="{{ product.id }}"
+    on:submit="/handleSubmit"
+    class="lb-comprar-form"
+  >
+    <div class="visually-hidden" aria-live="assertive" role="status" aria-atomic="true" ref="liveRegion"></div>
+    {%- form 'product', product, id: form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+      <input type="hidden" name="id" ref="variantId" value="{{ v.id }}">
+      <input type="hidden" name="quantity" value="1">
+      <button type="submit" class="lb-comprar" ref="addToCartButton"><span>Add to bag</span></button>
+    {%- endform -%}
+  </product-form-component>
+
+{%- elsif una_opcion -%}
+  {%- assign nombre_opcion = product.options.first -%}
+  <product-form-component
+    data-section-id="{{ section_id }}"
+    data-product-id="{{ product.id }}"
+    on:submit="/handleSubmit"
+    class="lb-comprar-form"
+  >
+    <div class="visually-hidden" aria-live="assertive" role="status" aria-atomic="true" ref="liveRegion"></div>
+    {%- form 'product', product, id: form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+      <fieldset class="lb-tallas">
+        <legend class="lb-mono">{{ nombre_opcion }}</legend>
+        {%- for variant in product.variants -%}
+          <label class="lb-talla{% unless variant.available %} lb-talla--no{% endunless %}">
+            <input
+              type="radio"
+              name="id"
+              value="{{ variant.id }}"
+              {% if variant.id == v.id %}checked{% endif %}
+              {% unless variant.available %}disabled{% endunless %}
+            >
+            <span>{{ variant.title }}</span>
+          </label>
+        {%- endfor -%}
+      </fieldset>
+      <input type="hidden" name="quantity" value="1">
+      <button type="submit" class="lb-comprar" ref="addToCartButton"><span>Add to bag</span></button>
+    {%- endform -%}
+  </product-form-component>
+
+{%- else -%}
+  <a href="{{ product.url }}" class="lb-comprar lb-comprar--tallas"><span>View options</span></a>
+{%- endif -%}

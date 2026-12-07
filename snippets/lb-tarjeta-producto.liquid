@@ -1,0 +1,50 @@
+{%- comment -%}
+  Tarjeta de producto La Bahía.
+  {% render 'lb-tarjeta-producto', product: product, indice: forloop.index, total: 3, section_id: section.id %}
+  Sellos: etiqueta "preorder" o "no-restock" en el producto (también lee el título).
+{%- endcomment -%}
+{%- liquid
+  assign titulo_min = product.title | downcase
+  assign es_preorder = false
+  assign sin_restock = false
+  if product.tags contains 'preorder' or titulo_min contains 'preorder'
+    assign es_preorder = true
+  endif
+  if product.tags contains 'no-restock' or titulo_min contains 'no restock'
+    assign sin_restock = true
+  endif
+  assign v = product.selected_or_first_available_variant
+  assign segunda = product.media[1]
+-%}
+<div class="lb-pieza lb-rev">
+  <a href="{{ product.url }}" class="lb-pieza__img" aria-label="{{ product.title | escape }}">
+    {%- if es_preorder -%}
+      <span class="lb-sello lb-sello--color lb-mono">Preorder</span>
+    {%- elsif sin_restock -%}
+      <span class="lb-sello lb-sello--color lb-mono">No restock</span>
+    {%- elsif product.compare_at_price > product.price -%}
+      {%- assign off = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round -%}
+      <span class="lb-sello lb-mono">−{{ off }}%</span>
+    {%- endif -%}
+    {%- if total -%}<span class="lb-num lb-mono">{{ indice | prepend: '0' | slice: -2, 2 }} / {{ total | prepend: '0' | slice: -2, 2 }}</span>{%- endif -%}
+    {%- if product.featured_media -%}
+      {{ product.featured_media | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 1000px) 33vw, (min-width: 640px) 50vw, 100vw', alt: product.title }}
+    {%- endif -%}
+    {%- if segunda and segunda.media_type == 'image' -%}
+      {{ segunda | image_url: width: 900 | image_tag: loading: 'lazy', class: 'lb-dos', alt: '' }}
+    {%- endif -%}
+  </a>
+  <div class="lb-pieza__info">
+    <div>
+      <h3><a href="{{ product.url }}">{{ product.title }}</a></h3>
+      {%- if product.type != blank -%}<p class="lb-tipo">{{ product.type }}</p>{%- endif -%}
+    </div>
+    <span class="lb-precio">{{ product.price | money }}
+      {%- if product.compare_at_price > product.price -%}<s>{{ product.compare_at_price | money }}</s>{%- endif -%}
+    </span>
+  </div>
+  {%- comment -%} agregar al carrito con el componente propio de Horizon {%- endcomment -%}
+  <div class="lb-pieza__add">
+    {% render 'quick-add', product: product, section_id: section_id, color_scheme: 'scheme-3' %}
+  </div>
+</div>
