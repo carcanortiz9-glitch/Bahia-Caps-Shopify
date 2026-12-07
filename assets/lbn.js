@@ -10,19 +10,35 @@
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var mobile = window.matchMedia('(max-width: 749px)').matches;
     var set = window.LBN_FRAMES ? (mobile ? window.LBN_FRAMES.m : window.LBN_FRAMES.d) : [];
-    var frames = [], ready = 0, last = -1, cx = cv ? cv.getContext('2d') : null, lastT = 0;
+    var frames = [], ready = 0, cx = cv ? cv.getContext('2d') : null, lastT = 0, cur = 0, target = 0, raf = 0, drawn = -1;
 
     function size() {
       if (!cv) return;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); last = -1;
+      cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); drawn = -1;
     }
-    function draw(i) {
-      var im = frames[i];
-      if (!cx || !im || !im.complete || !im.naturalWidth || i === last) return;
+    function ok(im) { return im && im.complete && im.naturalWidth; }
+    function paint(im, a) {
       var W = cv.width, H = cv.height, r = Math.max(W / im.naturalWidth, H / im.naturalHeight);
       var w = im.naturalWidth * r, h = im.naturalHeight * r;
-      cx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); last = i;
+      cx.globalAlpha = a; cx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); cx.globalAlpha = 1;
+    }
+    /* dibuja la posición exacta mezclando el cuadro actual con el siguiente: movimiento continuo */
+    function draw(pos) {
+      var i = Math.floor(pos), f = pos - i, a = nearest(i);
+      if (a < 0 || !cx) return;
+      var key = Math.round(pos * 20);
+      if (key === drawn) return;
+      paint(frames[a], 1);
+      var b = frames[i + 1];
+      if (f > .02 && a === i && ok(b)) paint(b, f);
+      drawn = key; cv.classList.add('is-on');
+    }
+    function tick() {
+      cur += (target - cur) * .14;
+      if (Math.abs(target - cur) < .01) cur = target;
+      draw(cur);
+      raf = cur !== target ? requestAnimationFrame(tick) : 0;
     }
     function nearest(i) { /* mientras cargan, usa el cuadro listo más cercano */
       for (var d = 0; d < frames.length; d++) {
@@ -39,8 +55,10 @@
       var dv = Math.min(1, Math.max(0, (t - .72) / .2));
       if (drop) { drop.style.opacity = dv; drop.style.transform = 'translateY(' + (16 - dv * 16) + 'px)'; drop.classList.toggle('is-on', dv > .5); }
       if (set.length && frames.length) {
-        var k = nearest(Math.min(set.length - 1, Math.round(Math.min(1, t / .8) * (set.length - 1))));
-        if (k >= 0) { draw(k); cv.classList.add('is-on'); }
+        var e = 1 - Math.pow(1 - t, 2);            /* frena suave al final, sin pausa */
+        target = e * (set.length - 1);
+        if (!reduce) cv.style.transform = 'scale(' + (1 + .06 * t) + ')';
+        if (!raf) raf = requestAnimationFrame(tick);
       }
     }
     function loadFrames() {
@@ -52,7 +70,7 @@
       frames = new Array(set.length);
       order.forEach(function (k) {
         var im = new Image(); im.decoding = 'async';
-        im.onload = function () { ready++; if (Math.abs(k - Math.round(Math.min(1, lastT / .8) * (set.length - 1))) <= step) onScroll(); };
+        im.onload = function () { ready++; drawn = -1; if (Math.abs(k - cur) <= step + 1) { if (!raf) raf = requestAnimationFrame(tick); } };
         im.src = set[k]; frames[k] = im;
       });
     }
