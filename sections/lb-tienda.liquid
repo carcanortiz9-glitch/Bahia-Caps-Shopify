@@ -49,7 +49,8 @@
         <article class="lbn-card lbn-card--{{ tono }}">
           <div class="lbn-pics" data-lbn-pics>
             {%- for m in imgs limit: 8 -%}
-              {{ m | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 33vw, (min-width: 600px) 50vw, 100vw', alt: product.title }}
+              {%- if forloop.first -%}{%- assign fp = 'auto' -%}{%- else -%}{%- assign fp = 'low' -%}{%- endif -%}
+              {{ m | image_url: width: 900 | image_tag: loading: 'lazy', decoding: 'async', fetchpriority: fp, sizes: '(min-width: 990px) 400px, (min-width: 600px) 50vw, 100vw', widths: '360, 540, 720, 900', alt: product.title }}
             {%- endfor -%}
           </div>
           {%- if imgs.size > 1 -%}

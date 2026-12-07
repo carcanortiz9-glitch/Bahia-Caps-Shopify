@@ -18,9 +18,12 @@
   <div class="lbn-pin">
     <div class="lbn-bg" aria-hidden="true">
       {%- if section.settings.fondo != blank -%}
-        {{ section.settings.fondo | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '100vw', alt: '' }}
+        {{ section.settings.fondo | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '750, 1200, 1800, 2400', alt: '' }}
       {%- else -%}
-        <img src="{{ 'lbn-bay-night.jpg' | asset_url }}" alt="" width="1920" height="1086" fetchpriority="high">
+        <picture>
+          <source media="(max-width: 749px)" srcset="{{ 'lbn-bay-night-m.webp' | asset_url }}">
+          <img src="{{ 'lbn-bay-night.webp' | asset_url }}" alt="" width="1920" height="1086" fetchpriority="high" decoding="async">
+        </picture>
       {%- endif -%}
     </div>
 
@@ -33,7 +36,7 @@
       <div class="lbn-halo"></div>
       <div class="lbn-spin" data-lbn-spin>
         {%- if img -%}
-          {{ img | image_url: width: 900 | image_tag: loading: 'eager', sizes: '(min-width: 750px) 420px, 60vw', alt: p.title }}
+          {{ img | image_url: width: 900 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '(min-width: 750px) 420px, 60vw', widths: '360, 540, 720, 900', alt: p.title }}
         {%- endif -%}
         {%- if nf > 0 -%}<canvas width="720" height="720" aria-hidden="true" data-lbn-canvas></canvas>{%- endif -%}
       </div>
@@ -55,7 +58,7 @@
       {%- for i in (1..nf) -%}
         {%- assign n = i | minus: 1 -%}
         {%- if n < 10 -%}{%- assign pad = '00' | append: n -%}{%- elsif n < 100 -%}{%- assign pad = '0' | append: n -%}{%- else -%}{%- assign pad = n | append: '' -%}{%- endif -%}
-        {{ 'lbn-turn-' | append: pad | append: '.jpg' | asset_url | json }}{%- unless forloop.last -%},{%- endunless -%}
+        {{ 'lbn-turn-' | append: pad | append: '.webp' | asset_url | json }}{%- unless forloop.last -%},{%- endunless -%}
       {%- endfor -%}
     ];
   </script>
@@ -75,7 +78,7 @@
     { "type": "header", "content": "Nuevo drop" },
     { "type": "product", "id": "producto", "label": "Producto del drop" },
     { "type": "image_picker", "id": "imagen", "label": "Imagen del producto", "info": "Vacío = foto principal del producto." },
-    { "type": "checkbox", "id": "usar_giro", "label": "Girar con el scroll", "default": true, "info": "Usa los cuadros lbn-turn-000.jpg… del tema." },
+    { "type": "checkbox", "id": "usar_giro", "label": "Girar con el scroll", "default": true, "info": "Usa los cuadros lbn-turn-000.webp… del tema." },
     { "type": "range", "id": "cuadros", "label": "Número de cuadros", "min": 12, "max": 96, "step": 1, "default": 48 },
     { "type": "color", "id": "brillo", "label": "Color del brillo", "default": "#12a3a8" },
     { "type": "text", "id": "etiqueta", "label": "Etiqueta", "default": "New drop" },

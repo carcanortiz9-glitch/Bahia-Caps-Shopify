@@ -30,12 +30,22 @@
         spin.style.transform = 'rotateY(' + (-25 + t * 50) + 'deg)';
       }
     }
-    if (cv && urls.length) {
-      urls.forEach(function (u) {
-        var im = new Image();
+    function loadFrames() {
+      if (!cv || !urls.length || frames.length) return;
+      var order = [], step = 4, i;
+      for (i = 0; i < urls.length; i += step) order.push(i);            /* primero 1 de cada 4 */
+      for (i = 0; i < urls.length; i++) if (i % step) order.push(i);   /* luego el resto */
+      frames = new Array(urls.length);
+      order.forEach(function (k) {
+        var im = new Image(); im.decoding = 'async';
         im.onload = function () { if (++ready === urls.length) { spin.classList.add('is-seq'); onScroll(); } };
-        im.src = u; frames.push(im);
+        im.src = urls[k]; frames[k] = im;
       });
+    }
+    if (cv && urls.length && !reduce) {
+      var start = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(loadFrames); };
+      if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
+      window.addEventListener('scroll', loadFrames, { once: true, passive: true });
     }
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
