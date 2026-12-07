@@ -33,9 +33,10 @@
     </div>
 
     <div class="lbn-prod" data-lbn-prod>
-      <div class="lbn-halo"></div>
       <div class="lbn-spin" data-lbn-spin>
-        {%- if img -%}
+        {%- if nf > 0 and section.settings.imagen == blank -%}
+          <img src="{{ 'lbn-turn-000.webp' | asset_url }}" alt="{{ p.title | escape }}" width="600" height="600" fetchpriority="high">
+        {%- elsif img -%}
           {{ img | image_url: width: 900 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '(min-width: 750px) 420px, 60vw', widths: '360, 540, 720, 900', alt: p.title }}
         {%- endif -%}
         {%- if nf > 0 -%}<canvas width="720" height="720" aria-hidden="true" data-lbn-canvas></canvas>{%- endif -%}

@@ -65,6 +65,44 @@
     });
   }
 
+  /* compra directa: agrega, actualiza el contador y abre la bolsa de Horizon */
+  document.addEventListener('change', function (e) {
+    var r = e.target.closest && e.target.closest('.lbn-size input');
+    if (!r) return;
+    var b = r.form.querySelector('.lbn-add');
+    b.disabled = false; b.textContent = 'Add to bag · ' + r.nextElementSibling.textContent.trim();
+  });
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest && e.target.closest('[data-lbn-buy]');
+    if (!f) return;
+    e.preventDefault();
+    var b = f.querySelector('.lbn-add'), err = f.querySelector('.lbn-err'), label = b.textContent;
+    var routes = (window.Theme && window.Theme.routes) || {};
+    var addUrl = routes.cart_add_url || '/cart/add.js', cartUrl = routes.cart_url || '/cart';
+    b.disabled = true; b.classList.add('is-busy'); err.hidden = true;
+    fetch(addUrl, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.description || j.message || 'Could not add to bag'); return j; }); })
+      .then(function (item) {
+        return fetch(cartUrl + '.js', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (cart) {
+          var drawer = document.querySelector('cart-drawer-component');
+          var openIt = function () {
+            if (drawer && typeof drawer.open === 'function') { if (!drawer.hasAttribute('auto-open')) drawer.open(); }
+            else window.location.href = cartUrl;
+          };
+          import('@theme/events').then(function (ev) {
+            document.dispatchEvent(new ev.CartAddEvent(cart, 'lbn-' + item.product_id, {
+              source: 'lbn-tienda', itemCount: cart.item_count, variantId: String(item.variant_id), productId: String(item.product_id)
+            }));
+            openIt();
+          }).catch(function () { window.location.href = cartUrl; });
+          b.textContent = 'Added ✓'; b.classList.add('is-done');
+          setTimeout(function () { b.textContent = label; b.classList.remove('is-done'); }, 1400);
+        });
+      })
+      .catch(function (x) { err.textContent = x.message; err.hidden = false; })
+      .then(function () { b.disabled = false; b.classList.remove('is-busy'); });
+  });
+
   function init(root) {
     (root || document).querySelectorAll('[data-lbn-stage]').forEach(function (s) { if (!s.__lbn) { s.__lbn = 1; initStage(s); } });
     (root || document).querySelectorAll('[data-lbn-pics]').forEach(function (p) { if (!p.__lbn) { p.__lbn = 1; initCard(p); } });

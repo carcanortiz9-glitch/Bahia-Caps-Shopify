@@ -78,7 +78,30 @@
                 <div class="lbn-track"><i style="width: {{ pct }}%"></i></div>
               </div>
             {%- endif -%}
-            {% render 'lb-boton-compra', product: product, section_id: section.id %}
+            {%- if product.available -%}
+              <form class="lbn-buy" action="{{ routes.cart_add_url }}" method="post" data-lbn-buy>
+                {%- if product.has_only_default_variant -%}
+                  <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                {%- else -%}
+                  <fieldset class="lbn-sizes">
+                    <legend class="visually-hidden">{{ product.options.first }}</legend>
+                    {%- for v in product.variants -%}
+                      <label class="lbn-size{% unless v.available %} is-no{% endunless %}">
+                        <input type="radio" name="id" value="{{ v.id }}" {% unless v.available %}disabled{% endunless %}>
+                        <span>{{ v.title }}</span>
+                      </label>
+                    {%- endfor -%}
+                  </fieldset>
+                {%- endif -%}
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="lbn-add" {% unless product.has_only_default_variant %}disabled{% endunless %}>
+                  {%- if product.has_only_default_variant -%}Add to bag{%- else -%}Choose a size{%- endif -%}
+                </button>
+                <p class="lbn-err" role="alert" hidden></p>
+              </form>
+            {%- else -%}
+              <span class="lbn-add is-out">Sold out</span>
+            {%- endif -%}
           </div>
         </article>
       {%- else -%}

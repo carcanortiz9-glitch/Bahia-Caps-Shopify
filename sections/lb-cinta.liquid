@@ -1,8 +1,8 @@
 {%- assign items = section.settings.textos | split: ',' -%}
 <div class="lb-cinta" aria-hidden="true">
-  <div class="lb-cinta__pista lb-mono">
+  <div class="lb-cinta__pista">
     {%- for n in (1..2) -%}
-      {%- for t in items -%}<span>{{ t | strip }}</span><span><i>◆</i></span>{%- endfor -%}
+      {%- for t in items -%}<span>{{ t | strip }}</span>{%- endfor -%}
     {%- endfor -%}
   </div>
 </div>
