@@ -293,3 +293,9 @@ header-component .menu-list__link:hover,header-component .header__menu-item:hove
 .lb-talla input:checked + span{background:var(--lb-marfil);border-color:var(--lb-marfil);color:var(--lb-onyx);font-weight:500}
 .lb-talla input:focus-visible + span{outline:2px solid var(--lb-marfil);outline-offset:2px}
 .lb-talla--no span{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+
+/* ── logo del header: neón dorado ── */
+.lb-logo{color:#ffe6a6;text-shadow:0 0 1px #fff6d8,0 0 4px rgba(255,214,120,.95),0 0 10px rgba(232,179,60,.85),0 0 22px rgba(232,179,60,.55),0 0 44px rgba(200,140,30,.35);animation:lb-neon 5s ease-in-out infinite}
+.lb-logo em{color:#fff1c9}
+@keyframes lb-neon{0%,100%{text-shadow:0 0 1px #fff6d8,0 0 4px rgba(255,214,120,.95),0 0 10px rgba(232,179,60,.85),0 0 22px rgba(232,179,60,.55),0 0 44px rgba(200,140,30,.35)}50%{text-shadow:0 0 1px #fff6d8,0 0 3px rgba(255,214,120,.8),0 0 8px rgba(232,179,60,.6),0 0 16px rgba(232,179,60,.35),0 0 30px rgba(200,140,30,.2)}}
+@media (prefers-reduced-motion:reduce){.lb-logo{animation:none}}

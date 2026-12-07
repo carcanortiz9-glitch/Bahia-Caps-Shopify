@@ -6,6 +6,10 @@
 {%- endcomment -%}
 {%- liquid
   assign col = section.settings.coleccion | default: collections.all
+  assign lista = col.products
+  if section.settings.productos != blank
+    assign lista = section.settings.productos
+  endif
   assign nuevo = section.settings.nuevo
 -%}
 {{ 'lbn.css' | asset_url | stylesheet_tag }}
@@ -16,7 +20,7 @@
       {%- if section.settings.subtitulo != blank -%}<p>{{ section.settings.subtitulo }}</p>{%- endif -%}
     </div>
     <div class="lbn-grid">
-      {%- for product in col.products limit: section.settings.limite -%}
+      {%- for product in lista limit: section.settings.limite -%}
         {%- liquid
           assign tono = 'sf'
           assign handles = product.collections | map: 'handle' | join: ' '
@@ -118,7 +122,8 @@
   "tag": "div",
   "class": "lb-seccion",
   "settings": [
-    { "type": "collection", "id": "coleccion", "label": "Colección", "info": "Vacío = todos los productos." },
+    { "type": "product_list", "id": "productos", "label": "Productos", "limit": 24, "info": "Si eliges productos aquí, solo se muestran estos (en este orden)." },
+    { "type": "collection", "id": "coleccion", "label": "Colección", "info": "Se usa si no eliges productos arriba. Vacío = todos." },
     { "type": "range", "id": "limite", "label": "Productos a mostrar", "min": 2, "max": 24, "step": 1, "default": 12 },
     { "type": "text", "id": "titulo", "label": "Título", "default": "Shop everything" },
     { "type": "text", "id": "subtitulo", "label": "Texto", "default": "Every piece is made in small runs." },

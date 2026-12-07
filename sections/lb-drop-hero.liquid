@@ -1,29 +1,31 @@
 {%- comment -%}
-  La Bahía · Portada con nuevo drop.
-  Fondo de la bahía, lema, y al hacer scroll el producto del drop gira (cuadros lbn-turn-000.jpg … en assets)
-  y aparece el bloque "New drop" con su botón.
+  La Bahía · Portada.
+  Fondo: la bahía de noche; al hacer scroll un tiburón sale del agua (cuadros en assets:
+  lbn-shark-d-000.jpg… para compu y lbn-shark-m-000.jpg… para celular). Logo azul fijo arriba.
 {%- endcomment -%}
 {%- liquid
-  assign p = section.settings.producto
-  assign img = section.settings.imagen | default: p.featured_media
-  assign drop_title = section.settings.drop_titulo | default: p.title
-  assign drop_link = section.settings.drop_enlace | default: '#tienda'
   assign nf = 0
-  if section.settings.usar_giro
+  if section.settings.animar
     assign nf = section.settings.cuadros
   endif
+  assign enlace = section.settings.enlace | default: '#tienda'
 -%}
 {{ 'lbn.css' | asset_url | stylesheet_tag }}
-<section class="lbn-stage" data-lbn-stage style="--lbn-glow: {{ section.settings.brillo }};">
+<section class="lbn-stage" data-lbn-stage data-frames="{{ nf }}">
   <div class="lbn-pin">
     <div class="lbn-bg" aria-hidden="true">
-      {%- if section.settings.fondo != blank -%}
-        {{ section.settings.fondo | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '750, 1200, 1800, 2400', alt: '' }}
+      <picture>
+        <source media="(max-width: 749px)" srcset="{{ 'lbn-shark-m-000.jpg' | asset_url }}">
+        <img src="{{ 'lbn-shark-d-000.jpg' | asset_url }}" alt="" width="1024" height="576" fetchpriority="high" decoding="async">
+      </picture>
+      {%- if nf > 0 -%}<canvas data-lbn-canvas></canvas>{%- endif -%}
+    </div>
+
+    <div class="lbn-logo">
+      {%- if section.settings.logo != blank -%}
+        {{ section.settings.logo | image_url: width: 640 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '320, 480, 640', sizes: '(min-width: 750px) 240px, 46vw', alt: shop.name }}
       {%- else -%}
-        <picture>
-          <source media="(max-width: 749px)" srcset="{{ 'lbn-bay-night-m.jpg' | asset_url }}">
-          <img src="{{ 'lbn-bay-night.jpg' | asset_url }}" alt="" width="1920" height="1086" fetchpriority="high" decoding="async">
-        </picture>
+        <img src="{{ 'lbn-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="453" height="508">
       {%- endif -%}
     </div>
 
@@ -32,62 +34,42 @@
       {%- if section.settings.subtitulo != blank -%}<p>{{ section.settings.subtitulo }}</p>{%- endif -%}
     </div>
 
-    <div class="lbn-prod" data-lbn-prod>
-      <div class="lbn-spin" data-lbn-spin>
-        {%- if nf > 0 and section.settings.imagen == blank -%}
-          <img src="{{ 'lbn-turn-000.jpg' | asset_url }}" alt="{{ p.title | escape }}" width="600" height="600" fetchpriority="high">
-        {%- elsif img -%}
-          {{ img | image_url: width: 900 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '(min-width: 750px) 420px, 60vw', widths: '360, 540, 720, 900', alt: p.title }}
-        {%- endif -%}
-        {%- if nf > 0 -%}<canvas width="720" height="720" aria-hidden="true" data-lbn-canvas></canvas>{%- endif -%}
+    {%- if section.settings.boton != blank -%}
+      <div class="lbn-drop" data-lbn-drop>
+        <a class="lbn-btn" href="{{ enlace }}">{{ section.settings.boton }}</a>
       </div>
-    </div>
-
-    <div class="lbn-drop" data-lbn-drop>
-      {%- if section.settings.etiqueta != blank -%}<small class="lbn-mono">{{ section.settings.etiqueta }}</small>{%- endif -%}
-      <h2 class="lbn-h">{{ drop_title }}</h2>
-      {%- if section.settings.drop_texto != blank -%}<p>{{ section.settings.drop_texto }}</p>{%- endif -%}
-      {%- if section.settings.boton != blank -%}<a class="lbn-btn" href="{{ drop_link }}">{{ section.settings.boton }}</a>{%- endif -%}
-    </div>
+    {%- endif -%}
     <span class="lbn-cue lbn-mono" data-lbn-cue>Scroll</span>
   </div>
 </section>
 
 {%- if nf > 0 -%}
   <script>
-    window.LBN_FRAMES = [
-      {%- for i in (1..nf) -%}
-        {%- assign n = i | minus: 1 -%}
-        {%- if n < 10 -%}{%- assign pad = '00' | append: n -%}{%- elsif n < 100 -%}{%- assign pad = '0' | append: n -%}{%- else -%}{%- assign pad = n | append: '' -%}{%- endif -%}
-        {{ 'lbn-turn-' | append: pad | append: '.jpg' | asset_url | json }}{%- unless forloop.last -%},{%- endunless -%}
-      {%- endfor -%}
-    ];
+    window.LBN_FRAMES = { d: [], m: [] };
+    {%- for i in (1..nf) -%}
+      {%- assign n = i | minus: 1 -%}
+      {%- if n < 10 -%}{%- assign pad = '00' | append: n -%}{%- elsif n < 100 -%}{%- assign pad = '0' | append: n -%}{%- else -%}{%- assign pad = n | append: '' -%}{%- endif -%}
+      LBN_FRAMES.d.push({{ 'lbn-shark-d-' | append: pad | append: '.jpg' | asset_url | json }});
+      LBN_FRAMES.m.push({{ 'lbn-shark-m-' | append: pad | append: '.jpg' | asset_url | json }});
+    {%- endfor -%}
   </script>
 {%- endif -%}
 <script src="{{ 'lbn.js' | asset_url }}" defer></script>
 
 {% schema %}
 {
-  "name": "LB · Portada nuevo drop",
+  "name": "LB · Portada tiburón",
   "tag": "div",
   "class": "lb-seccion",
   "settings": [
-    { "type": "header", "content": "Portada" },
-    { "type": "image_picker", "id": "fondo", "label": "Fondo", "info": "Vacío = bahía de noche incluida en el tema." },
+    { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Vacío = logo azul incluido en el tema (PNG sin fondo)." },
     { "type": "text", "id": "titulo", "label": "Título", "default": "The newest brand in the Bay." },
     { "type": "text", "id": "subtitulo", "label": "Texto debajo", "default": "Built for the ones who never left the stands." },
-    { "type": "header", "content": "Nuevo drop" },
-    { "type": "product", "id": "producto", "label": "Producto del drop" },
-    { "type": "image_picker", "id": "imagen", "label": "Imagen del producto", "info": "Vacío = foto principal del producto." },
-    { "type": "checkbox", "id": "usar_giro", "label": "Girar con el scroll", "default": true, "info": "Usa los cuadros lbn-turn-000.jpg… del tema." },
+    { "type": "checkbox", "id": "animar", "label": "Tiburón animado con el scroll", "default": true, "info": "Usa los cuadros lbn-shark-d-000.jpg y lbn-shark-m-000.jpg… del tema." },
     { "type": "range", "id": "cuadros", "label": "Número de cuadros", "min": 12, "max": 96, "step": 1, "default": 48 },
-    { "type": "color", "id": "brillo", "label": "Color del brillo", "default": "#12a3a8" },
-    { "type": "text", "id": "etiqueta", "label": "Etiqueta", "default": "New drop" },
-    { "type": "text", "id": "drop_titulo", "label": "Título del drop", "info": "Vacío = nombre del producto." },
-    { "type": "text", "id": "drop_texto", "label": "Texto del drop", "default": "Handmade in a small run. When it’s gone, it’s gone." },
-    { "type": "text", "id": "boton", "label": "Botón", "default": "Shop the drop" },
-    { "type": "url", "id": "drop_enlace", "label": "Enlace del botón", "info": "Vacío = baja a los productos." }
+    { "type": "text", "id": "boton", "label": "Botón al final", "default": "Shop the caps" },
+    { "type": "url", "id": "enlace", "label": "Enlace del botón", "info": "Vacío = baja a los productos." }
   ],
-  "presets": [{ "name": "LB · Portada nuevo drop" }]
+  "presets": [{ "name": "LB · Portada tiburón" }]
 }
 {% endschema %}

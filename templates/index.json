@@ -81,26 +81,25 @@
       "settings": {
         "titulo": "The newest brand in the Bay.",
         "subtitulo": "Built for the ones who never left the stands.",
-        "producto": "sj-teal-tibu-hat",
-        "usar_giro": true,
+        "animar": true,
         "cuadros": 48,
-        "brillo": "#12a3a8",
-        "etiqueta": "New drop",
-        "drop_titulo": "",
-        "drop_texto": "Handmade in a small run. When it’s gone, it’s gone.",
-        "boton": "Shop the drop",
-        "drop_enlace": ""
+        "boton": "Shop the caps",
+        "enlace": ""
       }
     },
     "tienda": {
       "type": "lb-tienda",
       "settings": {
         "limite": 12,
-        "titulo": "Shop everything",
-        "subtitulo": "Every piece is made in small runs.",
+        "titulo": "The caps",
+        "subtitulo": "Made in small runs for San José and San Francisco.",
         "nuevo": "sj-teal-tibu-hat",
         "tiraje": 40,
-        "bajo": 10
+        "bajo": 10,
+        "productos": [
+          "sj-teal-tibu-hat",
+          "sf-drop-hat"
+        ]
       }
     }
   },

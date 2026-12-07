@@ -5,28 +5,24 @@
 .lbn-mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500}
 
 /* ── portada ── */
-.lbn-stage{position:relative;height:260vh}
-.lbn-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center;background:#000}
-.lbn-bg,.lbn-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 70%}
-@media (max-width:749px){.lbn-bg img{object-position:35% 38%}}
-.lbn-pin::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.15) 40%,rgba(0,0,0,.92) 88%,#000)}
-.lbn-title{position:absolute;top:18vh;left:0;right:0;z-index:2;text-align:center;padding:0 16px}
-.lbn-title h1{margin:0;font-size:clamp(44px,8vw,96px)!important;line-height:1!important;text-wrap:balance;color:var(--lbn-ink)}
-.lbn-title p{margin:14px auto 0;max-width:40ch;font-size:17px;color:rgba(242,239,232,.78)}
-.lbn-prod{position:relative;z-index:3;width:min(58vw,420px);aspect-ratio:1;margin-top:22vh;will-change:transform}
-.lbn-halo{position:absolute;inset:-18%;border-radius:50%;z-index:-1;filter:blur(30px);background:radial-gradient(closest-side,color-mix(in srgb,var(--lbn-glow) 55%,transparent),color-mix(in srgb,var(--lbn-glow) 15%,transparent) 55%,transparent)}
-.lbn-spin{position:relative;width:100%;height:100%;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);will-change:transform}
-.lbn-spin img,.lbn-spin canvas{display:block;width:100%;height:100%;object-fit:cover}
-.lbn-spin canvas{position:absolute;inset:0;opacity:0;transition:opacity .4s}
-.lbn-spin.is-seq canvas{opacity:1}
-.lbn-drop{position:absolute;left:0;right:0;bottom:9vh;z-index:4;text-align:center;padding:0 16px;opacity:0;transform:translateY(24px);pointer-events:none}
+.lbn-stage{position:relative;height:230vh;background:#000}
+.lbn-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#000}
+.lbn-bg,.lbn-bg picture,.lbn-bg img,.lbn-bg canvas{position:absolute;inset:0;width:100%;height:100%}
+.lbn-bg img{object-fit:cover;object-position:center}
+.lbn-bg canvas{opacity:0;transition:opacity .3s}
+.lbn-bg canvas.is-on{opacity:1}
+.lbn-pin::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 62%,rgba(0,0,0,.85) 94%,#000 100%)}
+.lbn-logo{position:absolute;top:calc(var(--header-height,64px) + 1.5vh);left:50%;z-index:2;width:clamp(120px,min(15vw,24vh),230px);transform:translateX(-50%);filter:drop-shadow(0 0 10px rgba(18,163,168,.55)) drop-shadow(0 0 30px rgba(18,163,168,.35))}
+.lbn-logo img{display:block;width:100%;height:auto}
+.lbn-title{position:absolute;bottom:11vh;left:0;right:0;z-index:2;text-align:center;padding:0 16px}
+.lbn-title h1{margin:0;font-size:clamp(34px,5.6vw,72px)!important;line-height:1!important;text-wrap:balance;color:var(--lbn-ink);text-shadow:0 2px 24px rgba(0,0,0,.7)}
+.lbn-title p{margin:12px auto 0;max-width:40ch;font-size:17px;color:rgba(242,239,232,.8);text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.lbn-drop{position:absolute;left:0;right:0;bottom:10vh;z-index:3;text-align:center;opacity:0;transform:translateY(16px);pointer-events:none}
 .lbn-drop.is-on{pointer-events:auto}
-.lbn-drop small{display:inline-block;font-size:13px;padding:6px 14px;border-radius:999px;margin-bottom:12px;background:color-mix(in srgb,var(--lbn-glow) 22%,transparent);border:1px solid color-mix(in srgb,var(--lbn-glow) 60%,transparent);color:#e6fffd}
-.lbn-drop h2{margin:0;font-size:clamp(30px,5vw,56px)!important;color:var(--lbn-ink)}
-.lbn-drop p{margin:10px auto 18px;max-width:42ch;color:rgba(242,239,232,.78)}
-.lbn-btn{display:inline-flex;align-items:center;height:50px;padding:0 26px;border-radius:999px;background:var(--lbn-ink);color:#0b0b0c;font-weight:600;text-decoration:none}
+.lbn-btn{display:inline-flex;align-items:center;height:52px;padding:0 28px;border-radius:999px;background:var(--lbn-ink);color:#000;font:600 16px/1 "Inter",system-ui,sans-serif;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .lbn-btn:hover{background:#fff}
-.lbn-cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:3;font-size:13px;color:var(--lbn-mute)}
+.lbn-cue{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:3;font-size:13px;color:var(--lbn-mute)}
+@media (max-width:749px){.lbn-logo{width:clamp(120px,40vw,180px)}.lbn-title{bottom:12vh}.lbn-title p{font-size:15px}}
 
 /* ── tienda ── */
 .lbn-shop{background:#000;padding:clamp(36px,5vw,64px) 0 clamp(48px,6vw,80px);scroll-margin-top:80px}
