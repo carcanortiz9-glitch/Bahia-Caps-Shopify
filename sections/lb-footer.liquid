@@ -1,7 +1,27 @@
+{% style %}
+  .lb-footer .lb-footer__marca{
+    font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-stretch:100%;
+    text-transform:none;letter-spacing:-.03em;line-height:1;
+    font-size:clamp(3.2rem,10vw,7.5rem);
+    background:none;-webkit-background-clip:border-box;background-clip:border-box;
+    color:#ffe6a6;
+    text-shadow:0 0 1px #fff6d8,0 0 6px rgba(255,214,120,.9),0 0 18px rgba(232,179,60,.65),0 0 40px rgba(232,179,60,.4),0 0 80px rgba(200,140,30,.25);
+    animation:lb-footer-neon 5s ease-in-out infinite;
+  }
+  .lb-footer .lb-footer__marca em{
+    font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;
+    font-size:1.15em;margin-left:.1em;color:#fff1c9;
+  }
+  @keyframes lb-footer-neon{
+    50%{text-shadow:0 0 1px #fff6d8,0 0 4px rgba(255,214,120,.75),0 0 12px rgba(232,179,60,.45),0 0 28px rgba(232,179,60,.25),0 0 56px rgba(200,140,30,.15)}
+  }
+  @media (prefers-reduced-motion:reduce){.lb-footer .lb-footer__marca{animation:none}}
+{% endstyle %}
+
 <footer class="lb-footer">
   <div class="lb-wrap">
     <div class="lb-footer__arriba">
-      <div class="lb-footer__marca">La Bahía</div>
+      <div class="lb-footer__marca">La Bahía<em>caps</em></div>
       <div class="lb-footer__noticias">
         <span class="lb-mono">{{ section.settings.titulo_noticias }}</span>
         {%- form 'customer', class: 'lb-footer__form' -%}
