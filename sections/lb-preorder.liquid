@@ -1,0 +1,286 @@
+{%- comment -%}
+  La Bahía · Página de preventa para un solo producto (plantilla product.preorder).
+  1) Intro: el tiburón sale del agua con el scroll (cuadros lbn-shark-d/m-000.jpg… y lbn.js).
+  2) Galería del producto + registro a la preventa (form de cliente con etiqueta, sin pagos).
+  3) Look closer: cada foto se abre a pantalla completa al hacer scroll.
+  4) Cómo funciona y preguntas.
+  Cada registro se guarda como cliente con las etiquetas: preorder, preorder-<handle>, qty-<n>.
+{%- endcomment -%}
+{%- liquid
+  assign p = product
+  assign imgs = p.media | where: 'media_type', 'image'
+  assign nf = 0
+  if section.settings.animar
+    assign nf = section.settings.cuadros
+  endif
+  assign tag_base = section.settings.etiqueta_cliente | default: 'preorder' | handleize
+-%}
+{{ 'lbn.css' | asset_url | stylesheet_tag }}
+{{ 'lbn-preorder.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%} 1 · Intro {%- endcomment -%}
+<section class="lbn-stage" data-lbn-stage>
+  <div class="lbn-pin">
+    <div class="lbn-bg" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 749px)" srcset="{{ 'lbn-shark-m-000.jpg' | asset_url }}">
+        <img src="{{ 'lbn-shark-d-000.jpg' | asset_url }}" alt="" width="1024" height="576" fetchpriority="high" decoding="async">
+      </picture>
+      {%- if nf > 0 -%}<canvas data-lbn-canvas></canvas>{%- endif -%}
+    </div>
+    <div class="lbn-logo">
+      {%- if section.settings.logo != blank -%}
+        {{ section.settings.logo | image_url: width: 640 | image_tag: loading: 'eager', widths: '320, 480, 640', sizes: '(min-width: 750px) 240px, 46vw', alt: shop.name }}
+      {%- else -%}
+        <img src="{{ 'lbn-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="453" height="508">
+      {%- endif -%}
+    </div>
+    <div class="lbn-title" data-lbn-title>
+      {%- if section.settings.intro_etiqueta != blank -%}<small class="lbp-pill lbn-mono">{{ section.settings.intro_etiqueta }}</small>{%- endif -%}
+      <h1 class="lbn-serif">{{ section.settings.intro_titulo }}</h1>
+      {%- if section.settings.intro_texto != blank -%}<p>{{ section.settings.intro_texto }}</p>{%- endif -%}
+    </div>
+    <div class="lbn-drop" data-lbn-drop>
+      <a class="lbp-rcta lbp-rcta--big" href="#preventa">{{ section.settings.boton }}</a>
+    </div>
+    <span class="lbn-cue lbn-mono" data-lbn-cue>Scroll</span>
+  </div>
+</section>
+{%- if nf > 0 -%}
+  <script>
+    window.LBN_FRAMES = { d: [], m: [] };
+    {%- for i in (1..nf) -%}
+      {%- assign n = i | minus: 1 -%}
+      {%- if n < 10 -%}{%- assign pad = '00' | append: n -%}{%- elsif n < 100 -%}{%- assign pad = '0' | append: n -%}{%- else -%}{%- assign pad = n | append: '' -%}{%- endif -%}
+      LBN_FRAMES.d.push({{ 'lbn-shark-d-' | append: pad | append: '.jpg' | asset_url | json }});
+      LBN_FRAMES.m.push({{ 'lbn-shark-m-' | append: pad | append: '.jpg' | asset_url | json }});
+    {%- endfor -%}
+  </script>
+{%- endif -%}
+
+{%- comment -%} 2 · Producto + registro {%- endcomment -%}
+<section class="lbp-hero">
+  <div class="lbp-wrap lbp-grid">
+    <div class="lbp-gal" data-lbp-gal>
+      <div class="lbp-main">
+        <div class="lbp-slides" data-lbp-slides>
+          {%- for m in imgs -%}
+            {%- if forloop.first -%}{%- assign ld = 'eager' -%}{%- else -%}{%- assign ld = 'lazy' -%}{%- endif -%}
+            {{ m | image_url: width: 1200 | image_tag: loading: ld, widths: '480, 720, 960, 1200', sizes: '(min-width: 990px) 600px, 100vw', alt: m.alt | default: p.title }}
+          {%- endfor -%}
+        </div>
+        {%- if section.settings.badge != blank -%}<span class="lbp-badge">{{ section.settings.badge }}</span>{%- endif -%}
+        {%- if imgs.size > 1 -%}
+          <div class="lbp-nav"><button type="button" data-lbp-prev aria-label="Previous photo">←</button><button type="button" data-lbp-next aria-label="Next photo">→</button></div>
+        {%- endif -%}
+      </div>
+      {%- if imgs.size > 1 -%}
+        <div class="lbp-thumbs" data-lbp-thumbs>
+          {%- for m in imgs limit: 8 -%}
+            <button type="button" aria-label="Photo {{ forloop.index }}" {% if forloop.first %}aria-current="true"{% endif %}>
+              {{ m | image_url: width: 200 | image_tag: loading: 'lazy', alt: '' }}
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="lbp-buy">
+      <div class="lbp-status">
+        {%- if section.settings.agotado != blank -%}<span class="lbp-sold">{{ section.settings.agotado }}</span>{%- endif -%}
+        {%- if section.settings.siguiente != blank -%}<span class="lbp-next lbn-mono">{{ section.settings.siguiente }}</span>{%- endif -%}
+      </div>
+      <h2 class="lbn-h lbp-name">{{ p.title }}</h2>
+      <div class="lbp-price">
+        <strong class="lbn-mono">{{ p.price | money }}</strong>
+        {%- if section.settings.nota_precio != blank -%}<span>{{ section.settings.nota_precio }}</span>{%- endif -%}
+      </div>
+      {%- if section.settings.intro_producto != blank -%}<div class="lbp-lead">{{ section.settings.intro_producto }}</div>{%- endif -%}
+
+      <div class="lbp-form" id="preventa">
+        {%- form 'customer', id: 'lbp-preorder-form' -%}
+          {%- if form.posted_successfully? -%}
+            <div class="lbp-done" role="status">
+              <h3 class="lbn-h">{{ section.settings.ok_titulo }}</h3>
+              <p>{{ section.settings.ok_texto }}</p>
+            </div>
+          {%- else -%}
+            <h3 class="lbn-h lbp-ftitle">{{ section.settings.form_titulo }}</h3>
+            {%- if section.settings.form_texto != blank -%}<p class="lbp-fsub">{{ section.settings.form_texto }}</p>{%- endif -%}
+            {%- if form.errors -%}<p class="lbp-err" role="alert">{{ form.errors | default_errors }}</p>{%- endif -%}
+            <input type="hidden" name="contact[tags]" value="{{ tag_base }}, {{ tag_base }}-{{ p.handle }}, qty-1" data-lbp-tags data-base="{{ tag_base }}, {{ tag_base }}-{{ p.handle }}">
+            <div class="lbp-two">
+              <div class="lbp-field">
+                <label for="lbp-fn">First name</label>
+                <input id="lbp-fn" type="text" name="contact[first_name]" autocomplete="given-name" required>
+              </div>
+              <div class="lbp-field">
+                <label for="lbp-qty">How many</label>
+                <select id="lbp-qty" data-lbp-qty>
+                  <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4+</option>
+                </select>
+              </div>
+            </div>
+            <div class="lbp-field">
+              <label for="lbp-em">Email</label>
+              <input id="lbp-em" type="email" name="contact[email]" autocomplete="email" inputmode="email" required>
+            </div>
+            {%- if section.settings.pedir_telefono -%}
+              <div class="lbp-field">
+                <label for="lbp-ph">Phone for a text when it drops <span>(optional)</span></label>
+                <input id="lbp-ph" type="tel" name="contact[phone]" autocomplete="tel" inputmode="tel" placeholder="+1 408 555 0123">
+              </div>
+            {%- endif -%}
+            <button type="submit" class="lbp-rcta lbp-submit">{{ section.settings.boton }}</button>
+            {%- if section.settings.aviso != blank -%}<p class="lbp-legal">{{ section.settings.aviso }}</p>{%- endif -%}
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- comment -%} 3 · Look closer {%- endcomment -%}
+{%- liquid
+  assign detalles = section.blocks | where: 'type', 'detalle'
+-%}
+{%- if detalles.size > 0 -%}
+  <section class="lbp-lc-head">
+    <div class="lbp-wrap">
+      <h2 class="lbn-h">{{ section.settings.det_titulo }}</h2>
+      {%- if section.settings.det_texto != blank -%}<p>{{ section.settings.det_texto }}</p>{%- endif -%}
+    </div>
+  </section>
+  <section class="lbp-lc">
+    {%- for b in detalles -%}
+      {%- liquid
+        assign im = b.settings.imagen
+        if im == blank
+          assign idx = forloop.index
+          assign im = imgs[idx]
+        endif
+      -%}
+      <div class="lbp-lc-item" {{ b.shopify_attributes }}>
+        <div class="lbp-lc-pin">
+          <figure data-lbp-lc>
+            {%- if im -%}{{ im | image_url: width: 1800 | image_tag: loading: 'lazy', widths: '600, 900, 1200, 1800', sizes: '100vw', alt: b.settings.titulo }}{%- endif -%}
+            <figcaption>
+              <div><b>{{ b.settings.titulo }}</b>{%- if b.settings.texto != blank -%}<span>{{ b.settings.texto }}</span>{%- endif -%}</div>
+              <i class="lbn-mono">{{ forloop.index | prepend: '0' | slice: -2, 2 }} / {{ detalles.size | prepend: '0' | slice: -2, 2 }}</i>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    {%- endfor -%}
+  </section>
+{%- endif -%}
+
+{%- comment -%} 4 · Cómo funciona + preguntas {%- endcomment -%}
+{%- assign pasos = section.blocks | where: 'type', 'paso' -%}
+{%- if pasos.size > 0 -%}
+  <section class="lbp-band">
+    <div class="lbp-wrap">
+      <h2 class="lbn-h">{{ section.settings.pasos_titulo }}</h2>
+      {%- if section.settings.pasos_texto != blank -%}<p class="lbp-sub">{{ section.settings.pasos_texto }}</p>{%- endif -%}
+      <div class="lbp-steps">
+        {%- for b in pasos -%}
+          <div class="lbp-step" {{ b.shopify_attributes }}>
+            <small class="lbn-mono">{{ b.settings.cuando }}</small>
+            <h3>{{ b.settings.titulo }}</h3>
+            <p>{{ b.settings.texto }}</p>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{%- assign preguntas = section.blocks | where: 'type', 'pregunta' -%}
+{%- if preguntas.size > 0 -%}
+  <section class="lbp-band">
+    <div class="lbp-wrap">
+      <h2 class="lbn-h">{{ section.settings.faq_titulo }}</h2>
+      <div class="lbp-faq">
+        {%- for b in preguntas -%}
+          <details {{ b.shopify_attributes }}><summary>{{ b.settings.pregunta }}</summary><div>{{ b.settings.respuesta }}</div></details>
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+<div class="lbp-bar" data-lbp-bar>
+  <span><b>{{ p.title }}</b>{{ section.settings.siguiente }}</span>
+  <a class="lbp-rcta" href="#preventa">{{ section.settings.boton }}</a>
+</div>
+
+<script src="{{ 'lbn.js' | asset_url }}" defer></script>
+<script src="{{ 'lbn-preorder.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "LB · Preventa",
+  "tag": "div",
+  "class": "lb-seccion",
+  "settings": [
+    { "type": "header", "content": "Intro con el tiburón" },
+    { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Vacío = logo azul incluido en el tema." },
+    { "type": "checkbox", "id": "animar", "label": "Tiburón animado con el scroll", "default": true },
+    { "type": "range", "id": "cuadros", "label": "Número de cuadros", "min": 12, "max": 96, "step": 1, "default": 48 },
+    { "type": "text", "id": "intro_etiqueta", "label": "Etiqueta", "default": "Next Drop · January" },
+    { "type": "text", "id": "intro_titulo", "label": "Título", "default": "The Tibu is coming back." },
+    { "type": "text", "id": "intro_texto", "label": "Texto", "default": "The first run of the SJ Teal Tibu Hat sold out. The next one lands in January." },
+    { "type": "text", "id": "boton", "label": "Botón", "default": "Join the preorder" },
+    { "type": "header", "content": "Producto" },
+    { "type": "text", "id": "badge", "label": "Etiqueta sobre la foto", "default": "Next Drop · January" },
+    { "type": "text", "id": "agotado", "label": "Píldora roja", "default": "Sold out" },
+    { "type": "text", "id": "siguiente", "label": "Texto junto a la píldora", "default": "Next Drop in January" },
+    { "type": "text", "id": "nota_precio", "label": "Nota junto al precio", "default": "No payment today" },
+    { "type": "richtext", "id": "intro_producto", "label": "Texto del producto", "default": "<p>The first run sold out. Join the preorder list and you get the link to buy before anyone else when the January batch lands.</p>" },
+    { "type": "header", "content": "Registro" },
+    { "type": "text", "id": "form_titulo", "label": "Título", "default": "Join the preorder" },
+    { "type": "text", "id": "form_texto", "label": "Texto", "default": "Takes 20 seconds. We only message you about this hat and future drops." },
+    { "type": "checkbox", "id": "pedir_telefono", "label": "Pedir teléfono (opcional para el cliente)", "default": true },
+    { "type": "text", "id": "etiqueta_cliente", "label": "Etiqueta para los clientes", "default": "preorder", "info": "Cada registro queda con: preorder, preorder-<producto> y qty-<n>." },
+    { "type": "text", "id": "aviso", "label": "Aviso debajo del botón", "default": "By joining you agree to get emails about this preorder and La Bahía drops. Unsubscribe anytime." },
+    { "type": "text", "id": "ok_titulo", "label": "Título al registrarse", "default": "You’re on the list" },
+    { "type": "text", "id": "ok_texto", "label": "Texto al registrarse", "default": "We’ll email you as soon as the January run is ready." },
+    { "type": "header", "content": "Look closer" },
+    { "type": "text", "id": "det_titulo", "label": "Título", "default": "Look closer" },
+    { "type": "text", "id": "det_texto", "label": "Texto", "default": "Every detail on this hat is stitched, from the front monogram to the lining. Keep scrolling." },
+    { "type": "header", "content": "Cómo funciona y preguntas" },
+    { "type": "text", "id": "pasos_titulo", "label": "Título de pasos", "default": "How the preorder works" },
+    { "type": "text", "id": "pasos_texto", "label": "Texto de pasos", "default": "You don’t pay anything to get on the list." },
+    { "type": "text", "id": "faq_titulo", "label": "Título de preguntas", "default": "Quick answers" }
+  ],
+  "blocks": [
+    {
+      "type": "detalle",
+      "name": "Foto a pantalla completa",
+      "settings": [
+        { "type": "image_picker", "id": "imagen", "label": "Imagen", "info": "Vacío = siguiente foto del producto." },
+        { "type": "text", "id": "titulo", "label": "Título", "default": "Detail" },
+        { "type": "text", "id": "texto", "label": "Texto" }
+      ]
+    },
+    {
+      "type": "paso",
+      "name": "Paso",
+      "settings": [
+        { "type": "text", "id": "cuando", "label": "Cuándo", "default": "Today" },
+        { "type": "text", "id": "titulo", "label": "Título", "default": "Step" },
+        { "type": "textarea", "id": "texto", "label": "Texto" }
+      ]
+    },
+    {
+      "type": "pregunta",
+      "name": "Pregunta",
+      "settings": [
+        { "type": "text", "id": "pregunta", "label": "Pregunta", "default": "Question" },
+        { "type": "richtext", "id": "respuesta", "label": "Respuesta", "default": "<p>Answer</p>" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "LB · Preventa" }]
+}
+{% endschema %}
