@@ -4,7 +4,8 @@
   2) Galería del producto + registro a la preventa (form de cliente con etiqueta, sin pagos).
   3) Look closer: cada foto se abre a pantalla completa al hacer scroll.
   4) Cómo funciona y preguntas.
-  Cada registro se guarda como cliente con las etiquetas: preorder, preorder-<handle>, qty-<n>.
+  La compra es inmediata: el botón agrega al carrito con la nota de preventa y lleva al checkout.
+  Requisito en el producto: "Continue selling when out of stock" activado.
 {%- endcomment -%}
 {%- liquid
   assign p = product
@@ -13,7 +14,7 @@
   if section.settings.animar
     assign nf = section.settings.cuadros
   endif
-  assign tag_base = section.settings.etiqueta_cliente | default: 'preorder' | handleize
+  assign v = p.selected_or_first_available_variant
 -%}
 {{ 'lbn.css' | asset_url | stylesheet_tag }}
 {{ 'lbn-preorder.css' | asset_url | stylesheet_tag }}
@@ -98,41 +99,30 @@
       {%- if section.settings.intro_producto != blank -%}<div class="lbp-lead">{{ section.settings.intro_producto }}</div>{%- endif -%}
 
       <div class="lbp-form" id="preventa">
-        {%- form 'customer', id: 'lbp-preorder-form' -%}
-          {%- if form.posted_successfully? -%}
-            <div class="lbp-done" role="status">
-              <h3 class="lbn-h">{{ section.settings.ok_titulo }}</h3>
-              <p>{{ section.settings.ok_texto }}</p>
+        {%- form 'product', p, class: 'lbp-buyform', data-lbp-buy: '' -%}
+          <input type="hidden" name="id" value="{{ v.id }}">
+          <input type="hidden" name="return_to" value="/checkout">
+          {%- if section.settings.propiedad != blank -%}
+            <input type="hidden" name="properties[Preorder]" value="{{ section.settings.propiedad | escape }}">
+          {%- endif -%}
+          {%- if section.settings.envio_titulo != blank -%}
+            <div class="lbp-ship"><b>{{ section.settings.envio_titulo }}</b>{%- if section.settings.envio_texto != blank -%}<span>{{ section.settings.envio_texto }}</span>{%- endif -%}</div>
+          {%- endif -%}
+          {%- if form.errors -%}<p class="lbp-err" role="alert">{{ form.errors | default_errors }}</p>{%- endif -%}
+          {%- if v.available -%}
+            <div class="lbp-qrow">
+              <label for="lbp-qty">Quantity</label>
+              <div class="lbp-stepper">
+                <button type="button" data-lbp-minus aria-label="Less">−</button>
+                <input id="lbp-qty" type="number" name="quantity" value="1" min="1" max="10" inputmode="numeric" data-lbp-qty data-price="{{ v.price }}">
+                <button type="button" data-lbp-plus aria-label="More">+</button>
+              </div>
             </div>
+            <button type="submit" class="lbp-rcta lbp-submit" data-lbp-label="{{ section.settings.boton | escape }}" data-lbp-money="{{ v.price | money | escape }}">{{ section.settings.boton }} · {{ v.price | money }}</button>
+            {%- if section.settings.pago_texto != blank -%}<p class="lbp-legal">{{ section.settings.pago_texto }}</p>{%- endif -%}
           {%- else -%}
-            <h3 class="lbn-h lbp-ftitle">{{ section.settings.form_titulo }}</h3>
-            {%- if section.settings.form_texto != blank -%}<p class="lbp-fsub">{{ section.settings.form_texto }}</p>{%- endif -%}
-            {%- if form.errors -%}<p class="lbp-err" role="alert">{{ form.errors | default_errors }}</p>{%- endif -%}
-            <input type="hidden" name="contact[tags]" value="{{ tag_base }}, {{ tag_base }}-{{ p.handle }}, qty-1" data-lbp-tags data-base="{{ tag_base }}, {{ tag_base }}-{{ p.handle }}">
-            <div class="lbp-two">
-              <div class="lbp-field">
-                <label for="lbp-fn">First name</label>
-                <input id="lbp-fn" type="text" name="contact[first_name]" autocomplete="given-name" required>
-              </div>
-              <div class="lbp-field">
-                <label for="lbp-qty">How many</label>
-                <select id="lbp-qty" data-lbp-qty>
-                  <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4+</option>
-                </select>
-              </div>
-            </div>
-            <div class="lbp-field">
-              <label for="lbp-em">Email</label>
-              <input id="lbp-em" type="email" name="contact[email]" autocomplete="email" inputmode="email" required>
-            </div>
-            {%- if section.settings.pedir_telefono -%}
-              <div class="lbp-field">
-                <label for="lbp-ph">Phone for a text when it drops <span>(optional)</span></label>
-                <input id="lbp-ph" type="tel" name="contact[phone]" autocomplete="tel" inputmode="tel" placeholder="+1 408 555 0123">
-              </div>
-            {%- endif -%}
-            <button type="submit" class="lbp-rcta lbp-submit">{{ section.settings.boton }}</button>
-            {%- if section.settings.aviso != blank -%}<p class="lbp-legal">{{ section.settings.aviso }}</p>{%- endif -%}
+            <button type="button" class="lbp-submit lbp-off" disabled>{{ section.settings.agotado }}</button>
+            {%- if request.design_mode -%}<p class="lbp-legal">Para vender en preventa activa “Continue selling when out of stock” en el inventario del producto.</p>{%- endif -%}
           {%- endif -%}
         {%- endform -%}
       </div>
@@ -210,7 +200,7 @@
 {%- endif -%}
 
 <div class="lbp-bar" data-lbp-bar>
-  <span><b>{{ p.title }}</b>{{ section.settings.siguiente }}</span>
+  <span><b>{{ p.title }}</b>{{ v.price | money }} · {{ section.settings.siguiente }}</span>
   <a class="lbp-rcta" href="#preventa">{{ section.settings.boton }}</a>
 </div>
 
@@ -229,28 +219,25 @@
     { "type": "range", "id": "cuadros", "label": "Número de cuadros", "min": 12, "max": 96, "step": 1, "default": 48 },
     { "type": "text", "id": "intro_etiqueta", "label": "Etiqueta", "default": "Next Drop · January" },
     { "type": "text", "id": "intro_titulo", "label": "Título", "default": "The Tibu is coming back." },
-    { "type": "text", "id": "intro_texto", "label": "Texto", "default": "The first run of the SJ Teal Tibu Hat sold out. The next one lands in January." },
-    { "type": "text", "id": "boton", "label": "Botón", "default": "Join the preorder" },
+    { "type": "text", "id": "intro_texto", "label": "Texto", "default": "The first run of the SJ Teal Tibu Hat sold out. Preorder now and it ships in January." },
+    { "type": "text", "id": "boton", "label": "Botón", "default": "Preorder now" },
     { "type": "header", "content": "Producto" },
     { "type": "text", "id": "badge", "label": "Etiqueta sobre la foto", "default": "Next Drop · January" },
     { "type": "text", "id": "agotado", "label": "Píldora roja", "default": "Sold out" },
     { "type": "text", "id": "siguiente", "label": "Texto junto a la píldora", "default": "Next Drop in January" },
-    { "type": "text", "id": "nota_precio", "label": "Nota junto al precio", "default": "No payment today" },
-    { "type": "richtext", "id": "intro_producto", "label": "Texto del producto", "default": "<p>The first run sold out. Join the preorder list and you get the link to buy before anyone else when the January batch lands.</p>" },
-    { "type": "header", "content": "Registro" },
-    { "type": "text", "id": "form_titulo", "label": "Título", "default": "Join the preorder" },
-    { "type": "text", "id": "form_texto", "label": "Texto", "default": "Takes 20 seconds. We only message you about this hat and future drops." },
-    { "type": "checkbox", "id": "pedir_telefono", "label": "Pedir teléfono (opcional para el cliente)", "default": true },
-    { "type": "text", "id": "etiqueta_cliente", "label": "Etiqueta para los clientes", "default": "preorder", "info": "Cada registro queda con: preorder, preorder-<producto> y qty-<n>." },
-    { "type": "text", "id": "aviso", "label": "Aviso debajo del botón", "default": "By joining you agree to get emails about this preorder and La Bahía drops. Unsubscribe anytime." },
-    { "type": "text", "id": "ok_titulo", "label": "Título al registrarse", "default": "You’re on the list" },
-    { "type": "text", "id": "ok_texto", "label": "Texto al registrarse", "default": "We’ll email you as soon as the January run is ready." },
+    { "type": "text", "id": "nota_precio", "label": "Nota junto al precio", "default": "Pay today · Ships in January 2027" },
+    { "type": "richtext", "id": "intro_producto", "label": "Texto del producto", "default": "<p>The first run sold out. Preorder yours now and it ships as soon as the new run lands in January.</p>" },
+    { "type": "header", "content": "Compra en preventa" },
+    { "type": "text", "id": "envio_titulo", "label": "Aviso de envío (título)", "default": "Preorder · ships in January 2027" },
+    { "type": "text", "id": "envio_texto", "label": "Aviso de envío (texto)", "default": "You pay today and we ship as soon as the new run arrives. If the date changes, we email you and you can cancel for a full refund." },
+    { "type": "text", "id": "propiedad", "label": "Nota en el pedido", "default": "Ships in January 2027", "info": "Se ve en la bolsa, el checkout y el correo de confirmación como “Preorder: …”." },
+    { "type": "text", "id": "pago_texto", "label": "Texto debajo del botón", "default": "Secure checkout by Shopify · Apple Pay, Google Pay and cards" },
     { "type": "header", "content": "Look closer" },
     { "type": "text", "id": "det_titulo", "label": "Título", "default": "Look closer" },
     { "type": "text", "id": "det_texto", "label": "Texto", "default": "Every detail on this hat is stitched, from the front monogram to the lining. Keep scrolling." },
     { "type": "header", "content": "Cómo funciona y preguntas" },
     { "type": "text", "id": "pasos_titulo", "label": "Título de pasos", "default": "How the preorder works" },
-    { "type": "text", "id": "pasos_texto", "label": "Texto de pasos", "default": "You don’t pay anything to get on the list." },
+    { "type": "text", "id": "pasos_texto", "label": "Texto de pasos", "default": "You pay today and the hat ships in January." },
     { "type": "text", "id": "faq_titulo", "label": "Título de preguntas", "default": "Quick answers" }
   ],
   "blocks": [
