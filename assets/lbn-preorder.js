@@ -13,8 +13,19 @@
       if (nx) nx.addEventListener('click', function () { go(cur() + 1); });
     }
 
-    var qty = document.querySelector('[data-lbp-qty]'), tags = document.querySelector('[data-lbp-tags]');
-    if (qty && tags) qty.addEventListener('change', function () { tags.value = tags.getAttribute('data-base') + ', qty-' + qty.value; });
+    var qty = document.querySelector('[data-lbp-qty]'), btn = document.querySelector('.lbp-submit[data-lbp-label]');
+    if (qty && btn) {
+      var cents = parseInt(qty.getAttribute('data-price'), 10) || 0, one = btn.getAttribute('data-lbp-money');
+      var fmt = function (n) { /* reusa el formato de la tienda cambiando solo el número */
+        var total = (cents * n / 100).toFixed(2);
+        return one.replace(/[0-9][0-9.,]*/, total.replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+      };
+      var set = function (n) { n = Math.max(1, Math.min(10, n || 1)); qty.value = n; btn.textContent = btn.getAttribute('data-lbp-label') + ' · ' + fmt(n); };
+      var mi = document.querySelector('[data-lbp-minus]'), pl = document.querySelector('[data-lbp-plus]');
+      if (mi) mi.addEventListener('click', function () { set(+qty.value - 1); });
+      if (pl) pl.addEventListener('click', function () { set(+qty.value + 1); });
+      qty.addEventListener('change', function () { set(+qty.value); });
+    }
 
     var figs = Array.prototype.map.call(document.querySelectorAll('[data-lbp-lc]'), function (f) { return [f.closest('.lbp-lc-item'), f]; });
     var raf = 0;
@@ -40,7 +51,6 @@
       new IntersectionObserver(function (e) { vis = e[0].isIntersecting; u(); }, { threshold: .1 }).observe(form);
       window.addEventListener('scroll', u, { passive: true });
     }
-    if (location.hash === '#contact_form' || document.querySelector('.lbp-done')) form && form.scrollIntoView({ block: 'center' });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

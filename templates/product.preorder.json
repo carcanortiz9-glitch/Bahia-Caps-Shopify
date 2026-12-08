@@ -42,48 +42,55 @@
           "type": "paso",
           "settings": {
             "cuando": "Today",
-            "titulo": "Leave your name and email",
-            "texto": "You’re saved on the preorder list."
+            "titulo": "Preorder and pay",
+            "texto": "Check out like any order. Your order confirmation says it ships in January."
           }
         },
         "p2": {
           "type": "paso",
           "settings": {
             "cuando": "January",
-            "titulo": "We send you the link first",
-            "texto": "When the new run arrives, the list gets the checkout link before it opens to everyone."
+            "titulo": "The new run lands",
+            "texto": "Preorders are packed and shipped first, in the order they came in."
           }
         },
         "p3": {
           "type": "paso",
           "settings": {
-            "cuando": "After",
-            "titulo": "Check out and it ships",
-            "texto": "Pay like a normal order and it ships from the Bay."
+            "cuando": "Shipping",
+            "titulo": "Tracking by email",
+            "texto": "You get the tracking number as soon as it leaves the Bay."
           }
         },
         "q1": {
           "type": "pregunta",
           "settings": {
-            "pregunta": "Do I pay now?",
-            "respuesta": "<p>No. Joining the list is free and you only pay when you check out with the link we send in January.</p>"
+            "pregunta": "When am I charged?",
+            "respuesta": "<p>Today, at checkout, like a normal order.</p>"
           }
         },
         "q2": {
+          "type": "pregunta",
+          "settings": {
+            "pregunta": "When does it ship?",
+            "respuesta": "<p>In January 2027, as soon as the new run arrives. If anything changes we email you, and you can cancel for a full refund.</p>"
+          }
+        },
+        "q3": {
+          "type": "pregunta",
+          "settings": {
+            "pregunta": "Can I order other items with it?",
+            "respuesta": "<p>Yes, but the whole order ships together in January.</p>"
+          }
+        },
+        "q4": {
           "type": "pregunta",
           "settings": {
             "pregunta": "What size is it?",
             "respuesta": "<p>One size, with an adjustable snapback strap.</p>"
           }
         },
-        "q3": {
-          "type": "pregunta",
-          "settings": {
-            "pregunta": "Will the price change?",
-            "respuesta": "<p>The price on this page is the price we plan to sell it at.</p>"
-          }
-        },
-        "q4": {
+        "q5": {
           "type": "pregunta",
           "settings": {
             "pregunta": "Where do you ship?",
@@ -103,7 +110,8 @@
         "q1",
         "q2",
         "q3",
-        "q4"
+        "q4",
+        "q5"
       ],
       "settings": {}
     }
