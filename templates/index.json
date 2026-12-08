@@ -1,7 +1,17 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
       "type": "lb-hero",
+      "disabled": true,
       "settings": {
         "coleccion_sf": "sf",
         "imagen_sf": "shopify://shop_images/6.png",
@@ -14,8 +24,7 @@
         "info_sj": "Limited pieces · No restock",
         "boton_sj": "Shop SJ",
         "lema": "The newest brand<br>in the Bay."
-      },
-      "disabled": true
+      }
     },
     "cinta": {
       "type": "lb-cinta",
@@ -25,6 +34,7 @@
     },
     "sf": {
       "type": "lb-coleccion",
+      "disabled": true,
       "settings": {
         "coleccion": "sf",
         "estilo": "sf",
@@ -35,21 +45,21 @@
         "limite": 3,
         "ver_todo": true,
         "ancla": "sf"
-      },
-      "disabled": true
+      }
     },
     "manifiesto": {
       "type": "lb-manifiesto",
+      "disabled": true,
       "settings": {
         "etiqueta": "Passion × La Bahía",
         "frase": "Not from one city.",
         "frase_fuerte": "From the whole Bay.",
         "etiquetas": "Handmade, Limited pieces, Bay Area"
-      },
-      "disabled": true
+      }
     },
     "sj": {
       "type": "lb-coleccion",
+      "disabled": true,
       "settings": {
         "coleccion": "sj",
         "estilo": "sj",
@@ -60,11 +70,11 @@
         "limite": 3,
         "ver_todo": true,
         "ancla": "sj"
-      },
-      "disabled": true
+      }
     },
     "escasez": {
       "type": "lb-norestock",
+      "disabled": true,
       "settings": {
         "imagen": "shopify://shop_images/WhatsApp_Image_2026-05-13_at_18.04.29.jpg",
         "estilo": "sj",
@@ -73,8 +83,7 @@
         "texto": "Every piece is made in small runs. No restock on the Tibu Hat — once this drop sells out, the next one looks different.",
         "boton": "Shop before it’s gone",
         "enlace": "shopify://collections/sj"
-      },
-      "disabled": true
+      }
     },
     "drop": {
       "type": "lb-drop-hero",
@@ -90,16 +99,16 @@
     "tienda": {
       "type": "lb-tienda",
       "settings": {
+        "productos": [
+          "preorder-tibu",
+          "sf-drop-hat"
+        ],
         "limite": 12,
         "titulo": "The caps",
         "subtitulo": "Made in small runs for San José and San Francisco.",
-        "nuevo": "sj-teal-tibu-hat",
+        "nuevo": "preorder-tibu",
         "tiraje": 40,
-        "bajo": 10,
-        "productos": [
-          "sj-teal-tibu-hat",
-          "sf-drop-hat"
-        ]
+        "bajo": 10
       }
     }
   },
