@@ -1,0 +1,138 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "preventa": {
+      "type": "hoodie-preorder",
+      "blocks": {
+        "d1": {
+          "type": "detalle",
+          "settings": {
+            "titulo": "The mouth",
+            "texto": "Across the whole back, with the orange eye"
+          }
+        },
+        "d2": {
+          "type": "detalle",
+          "settings": {
+            "titulo": "SJ on the chest",
+            "texto": "Raised monogram with teal outline"
+          }
+        },
+        "d3": {
+          "type": "detalle",
+          "settings": {
+            "titulo": "408 on the sleeve",
+            "texto": "White thread, blue outline"
+          }
+        },
+        "p1": {
+          "type": "paso",
+          "settings": {
+            "cuando": "Today",
+            "titulo": "Preorder and pay",
+            "texto": "Check out like any order. Your order confirmation says it ships in January."
+          }
+        },
+        "p2": {
+          "type": "paso",
+          "settings": {
+            "cuando": "January",
+            "titulo": "The hoodies land",
+            "texto": "Preorders are packed and shipped first, in the order they came in."
+          }
+        },
+        "p3": {
+          "type": "paso",
+          "settings": {
+            "cuando": "Shipping",
+            "titulo": "Tracking by email",
+            "texto": "You get the tracking number as soon as it leaves the Bay."
+          }
+        },
+        "q1": {
+          "type": "pregunta",
+          "settings": {
+            "pregunta": "When am I charged?",
+            "respuesta": "<p>Today, at checkout, like a normal order.</p>"
+          }
+        },
+        "q2": {
+          "type": "pregunta",
+          "settings": {
+            "pregunta": "When does it ship?",
+            "respuesta": "<p>In January 2027, as soon as the hoodies arrive. If anything changes we email you, and you can cancel for a full refund.</p>"
+          }
+        },
+        "q3": {
+          "type": "pregunta",
+          "settings": {
+            "pregunta": "Can I order other items with it?",
+            "respuesta": "<p>Yes, but the whole order ships together in January.</p>"
+          }
+        },
+        "q4": {
+          "type": "pregunta",
+          "settings": {
+            "pregunta": "How does it fit?",
+            "respuesta": "<p>Unisex sizes with a relaxed fit. If you want it oversized, go one size up.</p>"
+          }
+        },
+        "q5": {
+          "type": "pregunta",
+          "settings": {
+            "pregunta": "Where do you ship?",
+            "respuesta": "<p>Within the United States, from the Bay Area.</p>"
+          }
+        },
+        "q6": {
+          "type": "pregunta",
+          "settings": {
+            "pregunta": "Can I change my size after ordering?",
+            "respuesta": "<p>Yes. Message us on Instagram before January with your order number and we swap it.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "d1",
+        "d2",
+        "d3",
+        "p1",
+        "p2",
+        "p3",
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6"
+      ],
+      "settings": {
+        "intro_etiqueta": "Preorder · Ships in January",
+        "intro_titulo": "The Tibu comes in a hoodie.",
+        "intro_texto": "Shark mouth on the back, SJ on the chest, 408 on the sleeve. Preorder now and it ships in January.",
+        "badge": "Preorder · January",
+        "agotado": "Preorder",
+        "siguiente": "Ships in January",
+        "nota_precio": "Pay today · Ships in January 2027",
+        "intro_producto": "<p>Heavyweight black hoodie with the Tibu stitched on: the shark mouth across the back, the SJ monogram on the chest and 408 on the left sleeve.</p>",
+        "envio_titulo": "Preorder · ships in January 2027",
+        "envio_texto": "You pay today and we ship as soon as the hoodies arrive. If the date changes, we email you and you can cancel for a full refund.",
+        "propiedad": "TIBU Hoodie · Ships in January 2027",
+        "etiqueta": "PREORDER TIBU HOODIE",
+        "det_texto": "Every graphic on this hoodie is embroidery, not print. Keep scrolling.",
+        "pasos_texto": "You pay today and the hoodie ships in January."
+      }
+    }
+  },
+  "order": [
+    "preventa"
+  ]
+}
